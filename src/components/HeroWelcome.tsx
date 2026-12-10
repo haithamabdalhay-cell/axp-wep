@@ -1,258 +1,97 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { LanguageToggle, useLanguage } from '../lib/i18n';
+import { triggerGoldRipple } from '../lib/motionUtils';
 import { GuestTabId, PartnerLogoConfig, VenueLogoConfig } from '../types/event';
-import {
-  handleDesktopCardMove,
-  resetDesktopCardTilt,
-  triggerGoldRipple,
-} from '../lib/motionUtils';
 import { CroppedPartnerLogo, GroupMedallionLogo } from './BrandLogos';
 
 interface HeroWelcomeProps {
   groupLogoUrl: string;
   partners: PartnerLogoConfig[];
   venue: VenueLogoConfig;
-  mgmtLabel: string;
+  mgmtLabelAr: string;
+  mgmtLabelEn: string;
   mgmtRoleAr: string;
+  mgmtRoleEn: string;
   onSelectTab: (tab: GuestTabId) => void;
+  onOpenWelcome?: () => void;
 }
 
-function GoldDiamondDivider({ className = '' }: { className?: string }) {
-  return (
-    <div className={`w-full max-w-2xl mx-auto flex items-center justify-center ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 600 18" className="w-full h-4 overflow-visible">
-        <defs>
-          <linearGradient id="divLineR" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="rgba(212,175,55,0)" />
-            <stop offset="100%" stopColor="rgba(243,229,171,0.75)" />
-          </linearGradient>
-          <linearGradient id="divLineL" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="rgba(243,229,171,0.75)" />
-            <stop offset="100%" stopColor="rgba(212,175,55,0)" />
-          </linearGradient>
-        </defs>
-        <line x1="20" y1="9" x2="284" y2="9" stroke="url(#divLineR)" strokeWidth="1" />
-        <polygon points="300,2 307,9 300,16 293,9" fill="#FFF3C4" stroke="#D4AF37" strokeWidth="1" />
-        <circle cx="288" cy="9" r="1.4" fill="#D4AF37" />
-        <circle cx="312" cy="9" r="1.4" fill="#D4AF37" />
-        <line x1="316" y1="9" x2="580" y2="9" stroke="url(#divLineL)" strokeWidth="1" />
-      </svg>
-    </div>
-  );
-}
-
-/* Large (>=140px) Featured Time Capsule Illustration */
-function FeaturedCapsuleArtwork() {
+/* Minimalist architectural fine-line Ask or Challenge emblem (static, no glows) */
+function EditorialAskChallengeLineArt() {
   return (
     <svg
-      viewBox="0 0 220 200"
-      className="w-[155px] h-[155px] sm:w-[215px] sm:h-[200px] shrink-0 select-none pointer-events-none"
+      viewBox="0 0 180 150"
+      className="w-36 h-32 sm:w-44 sm:h-36 shrink-0 select-none pointer-events-none"
       aria-hidden="true"
     >
-      <defs>
-        <radialGradient id="featAura" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(255, 243, 196, 0.34)" />
-          <stop offset="55%" stopColor="rgba(212, 175, 55, 0.12)" />
-          <stop offset="100%" stopColor="rgba(212, 175, 55, 0)" />
-        </radialGradient>
-        <linearGradient id="featGoldBody" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FFF3C4" />
-          <stop offset="45%" stopColor="#E6C25A" />
-          <stop offset="100%" stopColor="#A67C1E" />
-        </linearGradient>
-        <linearGradient id="featNavyShell" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#1B3B6F" />
-          <stop offset="65%" stopColor="#0F213E" />
-          <stop offset="100%" stopColor="#071122" />
-        </linearGradient>
-      </defs>
-
-      <circle cx="110" cy="100" r="88" fill="url(#featAura)" className="svg-capsule-glow" />
-      <circle cx="110" cy="100" r="74" fill="none" stroke="rgba(243,229,171,0.22)" strokeDasharray="3 5" strokeWidth="1.2" />
-
-      <g transform="rotate(-18 110 100)">
-        <path
-          d="M52 100 C52 72 74 52 102 52 H112 V148 H102 C74 148 52 128 52 100 Z"
-          fill="url(#featGoldBody)"
-        />
-        <path
-          d="M66 96 C66 77 80 63 102 63"
-          fill="none"
-          stroke="rgba(255,255,255,0.62)"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M112 52 H122 C150 52 172 72 172 100 C172 128 150 148 122 148 H112 Z"
-          fill="url(#featNavyShell)"
-          stroke="#FFF3C4"
-          strokeWidth="2.5"
-        />
-        <line x1="126" y1="84" x2="152" y2="84" stroke="rgba(243,229,171,0.35)" strokeWidth="2" strokeLinecap="round" />
-        <line x1="126" y1="98" x2="146" y2="98" stroke="rgba(243,229,171,0.22)" strokeWidth="2" strokeLinecap="round" />
-        <rect x="104" y="47" width="14" height="106" rx="7" fill="url(#featGoldBody)" stroke="#0A1628" strokeWidth="1.5" />
-        <text
-          x="111"
-          y="104"
-          textAnchor="middle"
-          fill="#0A1628"
-          fontSize="11"
-          fontWeight="800"
-          transform="rotate(-90 111 100)"
-          letterSpacing="1.5"
-        >
-          2027
-        </text>
-      </g>
-
-      <g fill="#FFF3C4" className="svg-capsule-glow">
-        <path d="M40 42 L44 52 L54 56 L44 60 L40 70 L36 60 L26 56 L36 52 Z" />
-        <path d="M174 36 L176 42 L182 44 L176 46 L174 52 L172 46 L166 44 L172 42 Z" />
-        <path d="M168 148 L171 155 L178 158 L171 161 L168 168 L165 161 L158 158 L165 155 Z" />
-        <circle cx="52" cy="154" r="3" />
-        <circle cx="186" cy="96" r="2.2" fill="#D4AF37" />
-      </g>
-    </svg>
-  );
-}
-
-/* Consistent ~104px Compact Card Illustration 1: Wax-seal Envelope (fully inside top-left corner) */
-function QuestionsWaxSealArtwork() {
-  return (
-    <svg
-      viewBox="0 0 120 120"
-      className="w-[104px] h-[104px] pointer-events-none select-none"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="envGold" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FFF3C4" />
-          <stop offset="55%" stopColor="#D4AF37" />
-          <stop offset="100%" stopColor="#9A7218" />
-        </linearGradient>
-        <radialGradient id="waxGlow" cx="40%" cy="35%" r="65%">
-          <stop offset="0%" stopColor="#FFF3C4" />
-          <stop offset="55%" stopColor="#D4AF37" />
-          <stop offset="100%" stopColor="#8B6512" />
-        </radialGradient>
-      </defs>
-      <g transform="rotate(-10 60 60)">
-        <rect
-          x="12"
-          y="26"
-          width="96"
-          height="68"
-          rx="8"
-          fill="#0F2342"
-          stroke="rgba(243,229,171,0.6)"
-          strokeWidth="2"
-        />
-        <path
-          d="M15 30 L60 64 L105 30"
-          fill="rgba(212,175,55,0.1)"
-          stroke="url(#envGold)"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        <path d="M15 90 L44 63 M105 90 L76 63" stroke="rgba(212,175,55,0.34)" strokeWidth="1.4" />
-        <circle cx="60" cy="63" r="15" fill="url(#waxGlow)" stroke="#FFF3C4" strokeWidth="1.6" />
-        <circle cx="60" cy="63" r="10.5" fill="none" stroke="#0A1628" strokeOpacity="0.45" strokeWidth="1.2" />
-        <text x="60" y="66.5" textAnchor="middle" fill="#0A1628" fontSize="8.5" fontWeight="800" letterSpacing="0.8">
-          AXP
-        </text>
-      </g>
-      <path d="M102 18 L104 23 L109 25 L104 27 L102 32 L100 27 L95 25 L100 23 Z" fill="#FFF3C4" opacity="0.85" />
-    </svg>
-  );
-}
-
-/* Consistent ~104px Compact Card Illustration 2: Vinyl Disc + Top-Left Equalizer Bars at 40% Opacity */
-function DjRadarArtwork() {
-  return (
-    <svg
-      viewBox="0 0 120 120"
-      className="w-[104px] h-[104px] pointer-events-none select-none"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="vinylLabel" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FFF3C4" />
-          <stop offset="60%" stopColor="#E6C25A" />
-          <stop offset="100%" stopColor="#B88E22" />
-        </linearGradient>
-      </defs>
-      {/* Equalizer bars tucked cleanly in top-left corner at 40% opacity */}
-      <g transform="translate(8, 12)" opacity="0.4">
-        <rect x="0" y="16" width="5" height="28" rx="2.5" fill="#D4AF37" className="svg-eq-bar" style={{ animationDelay: '0ms' }} />
-        <rect x="9" y="6" width="5" height="38" rx="2.5" fill="#FFF3C4" className="svg-eq-bar" style={{ animationDelay: '160ms' }} />
-        <rect x="18" y="12" width="5" height="32" rx="2.5" fill="#E6C25A" className="svg-eq-bar" style={{ animationDelay: '300ms' }} />
-        <rect x="27" y="2" width="5" height="42" rx="2.5" fill="#FFF3C4" className="svg-eq-bar" style={{ animationDelay: '110ms' }} />
-        <rect x="36" y="16" width="5" height="28" rx="2.5" fill="#D4AF37" className="svg-eq-bar" style={{ animationDelay: '240ms' }} />
-      </g>
-
-      {/* Complete vinyl disc inside top-left zone */}
-      <g className="svg-vinyl-spin">
-        <circle cx="72" cy="64" r="38" fill="#081224" stroke="#E6C25A" strokeWidth="2.2" />
-        <circle cx="72" cy="64" r="29" fill="none" stroke="rgba(243,229,171,0.3)" strokeWidth="1.1" />
-        <circle cx="72" cy="64" r="20" fill="none" stroke="rgba(212,175,55,0.35)" strokeWidth="1.1" />
-        <circle cx="72" cy="64" r="12" fill="url(#vinylLabel)" />
-        <circle cx="72" cy="64" r="3" fill="#0A1628" />
-        <path d="M46 42 A34 34 0 0 1 94 38" fill="none" stroke="rgba(255,243,196,0.5)" strokeWidth="1.6" strokeLinecap="round" />
-      </g>
-    </svg>
-  );
-}
-
-/* Consistent ~104px Compact Card Illustration 3: Full Porcelain Plate (no ring clipped mid-curve) */
-function PlatePorcelainArtwork() {
-  return (
-    <svg
-      viewBox="0 0 120 120"
-      className="w-[104px] h-[104px] pointer-events-none select-none"
-      aria-hidden="true"
-    >
-      <defs>
-        <radialGradient id="porcelainFace" cx="42%" cy="35%" r="65%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="68%" stopColor="#EEF2F6" />
-          <stop offset="100%" stopColor="#CBD5E1" />
-        </radialGradient>
-      </defs>
-      <circle cx="60" cy="60" r="48" fill="url(#porcelainFace)" stroke="#E6C25A" strokeWidth="3" />
-      <circle cx="60" cy="60" r="38" fill="none" stroke="#D4AF37" strokeWidth="1.4" strokeDasharray="4 2.5" opacity="0.85" />
-      <circle cx="60" cy="60" r="28" fill="none" stroke="rgba(10,22,40,0.14)" strokeWidth="1" />
-      <path
-        d="M60 14 L52 38 L66 57 L53 81 L63 106"
+      <circle
+        cx="90"
+        cy="75"
+        r="60"
         fill="none"
-        stroke="#0A1628"
-        strokeWidth="2"
+        stroke="rgba(214, 184, 108, 0.22)"
+        strokeWidth="1"
+      />
+      <rect
+        x="34"
+        y="40"
+        width="68"
+        height="76"
+        rx="12"
+        transform="rotate(-8 68 78)"
+        fill="#081322"
+        stroke="rgba(247, 243, 234, 0.55)"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="76"
+        y="34"
+        width="68"
+        height="76"
+        rx="12"
+        transform="rotate(7 110 72)"
+        fill="#112440"
+        stroke="#D6B86C"
+        strokeWidth="1.6"
+      />
+      <text
+        x="63"
+        y="89"
+        textAnchor="middle"
+        fill="#F7F3EA"
+        fontSize="28"
+        fontWeight="700"
+        transform="rotate(-8 63 80)"
+      >
+        ?
+      </text>
+      <path
+        d="M111 54 L103 73 H114 L108 91 L122 69 H111 Z"
+        fill="#D6B86C"
+      />
+    </svg>
+  );
+}
+
+/* Minimalist architectural porcelain plate line-drawing (static, full unclipped ring) */
+function EditorialPlateLineArt() {
+  return (
+    <svg
+      viewBox="0 0 112 112"
+      className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 select-none pointer-events-none"
+      aria-hidden="true"
+    >
+      <circle cx="56" cy="56" r="46" fill="#081322" stroke="#F7F3EA" strokeOpacity="0.7" strokeWidth="1.4" />
+      <circle cx="56" cy="56" r="35" fill="none" stroke="#D6B86C" strokeOpacity="0.55" strokeWidth="1" />
+      <path
+        d="M56 12 L50 38 L61 56 L51 77 L58 100"
+        fill="none"
+        stroke="#D6B86C"
+        strokeWidth="1.4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M66 57 L84 67 M52 38 L37 44" fill="none" stroke="#0A1628" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M102 18 L104 23 L109 25 L104 27 L102 32 L100 27 L95 25 L100 23 Z" fill="#FFF3C4" />
-      <circle cx="106" cy="94" r="2.2" fill="#FFF3C4" />
-    </svg>
-  );
-}
-
-/* Compact crest emblem for Founder strip */
-function FounderCrestArtwork() {
-  return (
-    <svg
-      viewBox="0 0 116 80"
-      className="w-16 h-12 sm:w-20 sm:h-14 shrink-0 pointer-events-none select-none"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="crestGold" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FFF3C4" />
-          <stop offset="100%" stopColor="#D4AF37" />
-        </linearGradient>
-      </defs>
-      <rect x="10" y="12" width="94" height="58" rx="7" fill="#0F2342" stroke="url(#crestGold)" strokeWidth="2" />
-      <path d="M12 16 L57 46 L102 16" fill="none" stroke="#FFF3C4" strokeWidth="1.8" strokeLinejoin="round" />
-      <circle cx="57" cy="45" r="9.5" fill="url(#crestGold)" stroke="#0A1628" strokeWidth="1.4" />
-      <path d="M53.5 45 L56.2 47.8 L61 42.5" fill="none" stroke="#0A1628" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M61 56 L77 65" fill="none" stroke="#D6B86C" strokeWidth="1.1" strokeLinecap="round" />
     </svg>
   );
 }
@@ -261,224 +100,309 @@ export function HeroWelcome({
   groupLogoUrl,
   partners,
   venue,
-  mgmtLabel,
+  mgmtLabelAr,
+  mgmtLabelEn,
   mgmtRoleAr,
+  mgmtRoleEn,
   onSelectTab,
+  onOpenWelcome,
 }: HeroWelcomeProps) {
+  const { lang, isRtl } = useLanguage();
+  const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
+
+  const mgmtName = lang === 'ar' ? mgmtLabelAr : mgmtLabelEn;
+  const mgmtRole = lang === 'ar' ? mgmtRoleAr : mgmtRoleEn;
+
   return (
-    <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-8">
-      {/* Luxury Gala Invitation Header */}
-      <header className="text-center flex flex-col items-center">
+    <div className="w-full max-w-[1120px] mx-auto px-5 sm:px-8 pt-5 sm:pt-8 pb-12">
+      {/* Top Editorial Utility Bar */}
+      <div className="flex items-center justify-between gap-4 pb-6">
+        {onOpenWelcome ? (
+          <button
+            type="button"
+            onClick={onOpenWelcome}
+            className="min-h-[44px] px-1 text-xs sm:text-sm font-medium text-[#D6CFC2] hover:text-[#E5CA84] transition-colors whitespace-nowrap"
+          >
+            {lang === 'ar' ? 'شاشة الترحيب' : 'Welcome Screen'}
+          </button>
+        ) : (
+          <span className="text-xs sm:text-sm font-medium text-[#D6CFC2] tracking-wide">
+            {lang === 'ar' ? 'مجموعة AXP' : 'AXP GROUP'}
+          </span>
+        )}
+        <LanguageToggle />
+      </div>
+
+      {/* Editorial Header & Concise Context Introduction */}
+      <header className="text-center flex flex-col items-center max-w-3xl mx-auto pt-2">
         <div className="animate-gala-enter" style={{ animationDelay: '0ms' }}>
           <GroupMedallionLogo logoUrl={groupLogoUrl} size="hero" />
         </div>
 
-        <h1
-          className="mt-4 font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight animate-gala-enter"
-          style={{ animationDelay: '70ms' }}
-        >
-          احتفالية رأس السنة
-        </h1>
-
+        {/* Date & Venue Focal Line */}
         <p
-          dir="ltr"
-          className="mt-2 font-display text-xl sm:text-3xl font-extrabold tracking-[0.12em] uppercase axp-hero-en-title animate-gala-enter"
-          style={{ animationDelay: '140ms' }}
+          className="mt-6 text-sm sm:text-base font-medium text-[#E5CA84] tracking-wide animate-gala-enter"
+          style={{ animationDelay: '50ms' }}
         >
-          AXP New Year Celebration
+          {lang === 'ar' ? (
+            <>
+              12 ديسمبر 2026 <span className="mx-2 text-[#D6B86C]/60">|</span> {venue.nameAr} (
+              {venue.nameEn}) <span className="mx-2 text-[#D6B86C]/60">|</span> أربيل
+            </>
+          ) : (
+            <>
+              December 12, 2026 <span className="mx-2 text-[#D6B86C]/60">|</span> {venue.nameEn}{' '}
+              <span className="mx-2 text-[#D6B86C]/60">|</span> Erbil
+            </>
+          )}
         </p>
 
+        <h1
+          className="mt-3 font-display text-4xl sm:text-6xl lg:text-[4.25rem] font-bold text-[#F7F3EA] leading-[1.18] animate-gala-enter"
+          style={{ animationDelay: '100ms' }}
+        >
+          {lang === 'ar' ? 'احتفالية رأس السنة' : 'AXP New Year Celebration'}
+        </h1>
+
+        {lang === 'ar' && (
+          <p
+            dir="ltr"
+            className="mt-3 text-base sm:text-xl font-semibold tracking-[0.18em] uppercase axp-hero-en-title animate-gala-enter"
+            style={{ animationDelay: '140ms' }}
+          >
+            AXP New Year Celebration
+          </p>
+        )}
+
         <p
           dir="ltr"
-          className="mt-1.5 text-xs sm:text-sm font-medium tracking-[0.2em] text-[#D4D0C5] animate-gala-enter"
-          style={{ animationDelay: '200ms' }}
+          className="mt-2 text-sm sm:text-base text-[#D6CFC2] tracking-[0.1em] animate-gala-enter"
+          style={{ animationDelay: '170ms' }}
         >
           A new year. A world of possibilities.
         </p>
 
+        {/* Short Editorial Intro Explaining the Hub & Inviting Participation */}
         <p
-          className="mt-3.5 text-xs sm:text-sm font-medium text-[#FFF3C4] animate-gala-enter"
-          style={{ animationDelay: '260ms' }}
+          className="mt-6 max-w-2xl text-base sm:text-lg leading-[1.85] text-[#EDE6D6] animate-gala-enter"
+          style={{ animationDelay: '210ms' }}
         >
-          12 ديسمبر 2026 <span className="mx-1.5 text-[#D4AF37]">·</span> {venue.nameAr} ({venue.nameEn}){' '}
-          <span className="mx-1.5 text-[#D4AF37]">·</span> أربيل
-        </p>
-
-        <p
-          className="mt-2.5 max-w-xl text-sm sm:text-base leading-relaxed text-[#E6E2D8] animate-gala-enter"
-          style={{ animationDelay: '320ms' }}
-        >
-          أهلاً بكم جميعاً في ليلتنا السنوية. اختاروا الفقرة وشاركونا أجواء 2027!
+          {lang === 'ar'
+            ? 'يجمع هذا الموقع فعاليات وألعاب احتفالنا برأس السنة في مكان واحد. اختر الفعالية التي تود المشاركة فيها أدناه لإرسال سؤال أو تحدٍّ، أو مشاركة لحظة على المسرح، أو طلب أغنية، أو ترك كلمة شكر.'
+            : 'This celebration hub brings together tonight’s interactive activities and games in one place. Choose any experience below to send a question or challenge, share a moment on stage, request a song, or send a word of thanks.'}
         </p>
       </header>
 
-      <GoldDiamondDivider className="my-7 sm:my-9" />
+      <div className="my-10 sm:my-12 border-t border-[#D6B86C]/25" aria-hidden="true" />
 
-      {/* Hierarchical Gala Architecture: Featured Capsule -> 3-Column Diverse Compact Cards -> Full-Width Founder Strip */}
-      <section aria-label="فقرات الحفل التفاعلية" className="space-y-4 sm:space-y-5">
-        {/* 1) FEATURED CARD: 2027 Time Capsule */}
-        <button
-          type="button"
-          onPointerDown={triggerGoldRipple}
-          onMouseMove={handleDesktopCardMove}
-          onMouseLeave={resetDesktopCardTilt}
-          onClick={() => onSelectTab('capsule')}
-          style={{ animationDelay: '380ms' }}
-          className="animate-gala-enter axp-featured-card axp-pressable desktop-spotlight-card w-full rounded-[28px] p-5 sm:p-7 lg:p-8 min-h-[200px] sm:min-h-[235px] overflow-hidden relative flex flex-col-reverse sm:flex-row items-center justify-between gap-4 sm:gap-8 text-right"
+      {/* Editorial 3-Tier Content Hierarchy */}
+      <section
+        aria-label={lang === 'ar' ? 'فعاليات وألعاب الحفل' : 'Celebration Activities and Games'}
+        className="space-y-10 sm:space-y-12"
+      >
+        {/* 01 — Lead Feature: Ask or Challenge */}
+        <article
+          style={{ animationDelay: '250ms' }}
+          className="animate-gala-enter axp-featured-card desktop-spotlight-card w-full rounded-xl p-6 sm:p-9 lg:p-11 flex flex-col-reverse sm:flex-row items-center justify-between gap-6 sm:gap-10 text-start"
         >
-          <div className="relative z-10 flex-1 w-full space-y-2.5">
-            <span className="block text-xs font-semibold tracking-wide text-[#FFF3C4]/90">
-              الفقرة الرئيسية · تُفتح في ديسمبر 2027
-            </span>
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-snug">
-              كبسولة الزمن لـ 2027
-            </h2>
-            <p className="text-sm sm:text-base leading-relaxed text-[#E6E2D8] max-w-xl">
-              احفظ هدفك المهني أو رسالتك السرية لنفسك ولفريقك لتُفتح في احتفال نهاية عام 2027.
+          <div className="flex-1 w-full space-y-3">
+            <p className="text-xs sm:text-sm font-medium text-[#E5CA84] tracking-wide">
+              {lang === 'ar'
+                ? '01 · الفعالية الرئيسية · مراجعة خاصة للهوست'
+                : '01 · Featured · Host Review Only'}
             </p>
-            <div className="pt-1 inline-flex items-center gap-2 text-sm font-bold text-[#FFF3C4]">
-              <span>ابدأ بكتابة رسالتك</span>
-              <ArrowLeft className="w-4 h-4" />
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#F7F3EA] leading-snug">
+              {lang === 'ar' ? 'اسأل أو تحدّى' : 'Ask or Challenge'}
+            </h2>
+            <p className="text-sm sm:text-base leading-[1.85] text-[#D6CFC2] max-w-xl">
+              {lang === 'ar'
+                ? 'عندك سؤال للهوست أو لشخص من الحضور؟ أو تحدٍّ خفيف يضيف جوًّا للسهرة؟ أرسل اقتراحك، والهوست تختار المشاركات المناسبة.'
+                : 'Have a question for the host or someone at the event? Or a fun challenge to liven up the evening? Send your idea and the host will choose suitable submissions.'}
+            </p>
+            <div className="pt-2">
+              <button
+                type="button"
+                onPointerDown={triggerGoldRipple}
+                onClick={() => onSelectTab('capsule')}
+                className="axp-pressable min-h-[48px] px-6 py-3 rounded-lg axp-gold-gradient text-[#081322] text-sm font-bold inline-flex items-center gap-2.5 whitespace-nowrap"
+              >
+                <span>{lang === 'ar' ? 'أرسل اقتراحك' : 'Send Your Idea'}</span>
+                <ForwardArrow className="w-4 h-4 shrink-0" />
+              </button>
             </div>
           </div>
 
-          <div className="relative z-10 sm:-ml-4 sm:-my-4 flex items-center justify-center">
-            <FeaturedCapsuleArtwork />
-          </div>
-        </button>
+          <EditorialAskChallengeLineArt />
+        </article>
 
-        {/* 2) COMPACT 3-CARD GRID: Consistent ~104px top-left artwork clear of text */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-          {/* Card A: Questions (Wax-seal accent in top-left corner) */}
-          <button
-            type="button"
-            onPointerDown={triggerGoldRipple}
-            onMouseMove={handleDesktopCardMove}
-            onMouseLeave={resetDesktopCardTilt}
-            onClick={() => onSelectTab('hotseat')}
-            style={{ animationDelay: '450ms' }}
-            className="animate-gala-enter axp-compact-card axp-pressable desktop-spotlight-card rounded-[18px] p-5 sm:p-6 min-h-[215px] overflow-hidden relative flex flex-col justify-end text-right"
+        {/* 02 & 03 — Editorial 2-Column Open Hairline Entries */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+          {/* 02: A Moment on Stage */}
+          <article
+            style={{ animationDelay: '300ms' }}
+            className="animate-gala-enter border-t border-[#D6B86C]/35 pt-6 pb-2 text-start flex flex-col justify-between gap-5"
           >
-            <div className="absolute top-3 left-4 pointer-events-none">
-              <QuestionsWaxSealArtwork />
-            </div>
-
-            <div className="relative z-10 pt-24 space-y-1.5">
-              <h3 className="font-display text-xl font-bold text-white">صندوق الأسئلة السري</h3>
-              <p className="text-sm leading-relaxed text-[#D4D0C5]">
-                أرسل سؤالاً طريفاً أو موقفاً جريئاً إلى الهوست سكالا أو المدراء على المسرح.
+            <div className="space-y-2.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="font-display text-2xl sm:text-[1.75rem] font-bold text-[#F7F3EA]">
+                  {lang === 'ar' ? 'لحظة على المسرح' : 'A Moment on Stage'}
+                </h3>
+                <span className="text-xs font-semibold tracking-widest text-[#D6B86C] tabular-nums">
+                  02
+                </span>
+              </div>
+              <p className="text-sm sm:text-base leading-[1.85] text-[#D6CFC2]">
+                {lang === 'ar'
+                  ? 'شاركنا سؤالًا خفيفًا، ذكرى مضحكة، أو كلمة تقدير. شالو يختار المشاركات المناسبة ليشاركها مع الحضور.'
+                  : 'Send a lighthearted question, a funny memory, or a message of appreciation. Shalaw will choose suitable submissions to share with everyone.'}
               </p>
             </div>
-          </button>
 
-          {/* Card B: DJ & Karaoke (Equalizer bars 40% opacity in top-left corner above text) */}
-          <button
-            type="button"
-            onPointerDown={triggerGoldRipple}
-            onMouseMove={handleDesktopCardMove}
-            onMouseLeave={resetDesktopCardTilt}
-            onClick={() => onSelectTab('dj')}
-            style={{ animationDelay: '520ms' }}
-            className="animate-gala-enter axp-compact-card axp-pressable desktop-spotlight-card rounded-[18px] p-5 sm:p-6 min-h-[215px] overflow-hidden relative flex flex-col justify-end text-right"
-          >
-            <div className="absolute top-3 left-4 pointer-events-none">
-              <DjRadarArtwork />
+            <div>
+              <button
+                type="button"
+                onPointerDown={triggerGoldRipple}
+                onClick={() => onSelectTab('hotseat')}
+                className="axp-pressable min-h-[44px] px-5 py-2.5 rounded-lg border border-[#D6B86C]/45 text-sm font-semibold text-[#E5CA84] hover:bg-[#D6B86C]/10 inline-flex items-center gap-2 whitespace-nowrap"
+              >
+                <span>{lang === 'ar' ? 'شارك لحظتك' : 'Share a Moment'}</span>
+                <ForwardArrow className="w-4 h-4 shrink-0" />
+              </button>
             </div>
+          </article>
 
-            <div className="relative z-10 pt-24 space-y-1.5">
-              <h3 className="font-display text-xl font-bold text-white">رادار الأغاني والكاريوكي</h3>
-              <p className="text-sm leading-relaxed text-[#D4D0C5]">
-                اطلب أغنيتك من DJ داليا أو سجّل اسمك في فقرة الكاريوكي والمواهب الخفية.
+          {/* 03: Song & Karaoke Radar */}
+          <article
+            style={{ animationDelay: '340ms' }}
+            className="animate-gala-enter border-t border-[#D6B86C]/35 pt-6 pb-2 text-start flex flex-col justify-between gap-5"
+          >
+            <div className="space-y-2.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="font-display text-2xl sm:text-[1.75rem] font-bold text-[#F7F3EA]">
+                  {lang === 'ar' ? 'رادار الأغاني والكاريوكي' : 'Song & Karaoke Radar'}
+                </h3>
+                <span className="text-xs font-semibold tracking-widest text-[#D6B86C] tabular-nums">
+                  03
+                </span>
+              </div>
+              <p className="text-sm sm:text-base leading-[1.85] text-[#D6CFC2]">
+                {lang === 'ar'
+                  ? 'اطلب أغنيتك المفضلة من DJ داليا أو سجّل اسمك للمشاركة في تحدي الكاريوكي وفقرة المواهب الخفية.'
+                  : 'Request your favorite track from DJ Dalia or sign up for the Karaoke & Hidden Talent stage.'}
               </p>
             </div>
-          </button>
 
-          {/* Card C: Plates (Full unclipped 104px porcelain plate + ceramic rim accent) */}
-          <button
-            type="button"
-            onPointerDown={triggerGoldRipple}
-            onMouseMove={handleDesktopCardMove}
-            onMouseLeave={resetDesktopCardTilt}
-            onClick={() => onSelectTab('plates')}
-            style={{ animationDelay: '590ms' }}
-            className="animate-gala-enter axp-plate-card axp-pressable desktop-spotlight-card rounded-[18px] p-5 sm:p-6 min-h-[215px] overflow-hidden relative flex flex-col justify-end text-right"
-          >
-            <span
-              aria-hidden="true"
-              className="absolute top-0 inset-x-6 h-[2px] bg-gradient-to-r from-white/70 via-[#FFF3C4]/60 to-transparent"
-            />
-            <div className="absolute top-3 left-4 pointer-events-none">
-              <PlatePorcelainArtwork />
+            <div>
+              <button
+                type="button"
+                onPointerDown={triggerGoldRipple}
+                onClick={() => onSelectTab('dj')}
+                className="axp-pressable min-h-[44px] px-5 py-2.5 rounded-lg border border-[#D6B86C]/45 text-sm font-semibold text-[#E5CA84] hover:bg-[#D6B86C]/10 inline-flex items-center gap-2 whitespace-nowrap"
+              >
+                <span>{lang === 'ar' ? 'اطلب أغنية أو سجّل' : 'Request or Join'}</span>
+                <ForwardArrow className="w-4 h-4 shrink-0" />
+              </button>
             </div>
-
-            <div className="relative z-10 pt-24 space-y-1.5">
-              <h3 className="font-display text-xl font-bold text-white">تذكرة تحطيم الصحون</h3>
-              <p className="text-sm leading-relaxed text-[#D4D0C5]">
-                اكتب ما تريد تركه في 2026 واكسر الصحن قبل الفقرة الختامية الساعة 10:30 مساءً.
-              </p>
-            </div>
-          </button>
+          </article>
         </div>
 
-        {/* 3) FULL-WIDTH MANAGEMENT STRIP (Tighter height + centered max-w-[640px] inner group) */}
-        <button
-          type="button"
-          onPointerDown={triggerGoldRipple}
-          onMouseMove={handleDesktopCardMove}
-          onMouseLeave={resetDesktopCardTilt}
-          onClick={() => onSelectTab('mgmt')}
-          style={{ animationDelay: '660ms' }}
-          className="animate-gala-enter axp-strip-card axp-pressable desktop-spotlight-card w-full rounded-[14px] px-5 py-3 sm:px-6 sm:py-3.5 text-right"
+        {/* 04 — Distinct Porcelain Plate Horizontal Band */}
+        <article
+          style={{ animationDelay: '380ms' }}
+          className="animate-gala-enter axp-card-subtle desktop-spotlight-card w-full rounded-xl border-[#F7F3EA]/25 px-6 py-6 sm:px-9 sm:py-8 flex flex-col-reverse sm:flex-row items-center justify-between gap-6 text-start"
         >
-          <div className="max-w-[640px] w-full mx-auto flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-              <FounderCrestArtwork />
-              <div className="min-w-0 space-y-0.5">
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <h3 className="font-display text-base sm:text-lg font-bold text-white">
-                    رسالة إلى {mgmtLabel}
-                  </h3>
-                  <span className="text-xs font-medium text-[#FFF3C4]">{mgmtRoleAr}</span>
-                </div>
-                <p className="text-xs sm:text-sm text-[#D4D0C5] leading-snug">
-                  كلمة تقدير، فكرة، أو رسالة خاصة بمناسبة العام الجديد.
-                </p>
+          <div className="flex-1 w-full space-y-2.5">
+            <div className="flex items-center gap-3 text-xs font-medium text-[#D6CFC2]">
+              <span className="text-[#E5CA84] tabular-nums">04</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {lang === 'ar' ? 'فقرة الختام 10:30 مساءً' : 'Closing Ritual at 10:30 PM'}
+              </span>
+            </div>
+            <h3 className="font-display text-2xl sm:text-[1.75rem] font-bold text-[#F7F3EA]">
+              {lang === 'ar' ? 'تذكرة تحطيم الصحون' : 'Plate Smashing Tag'}
+            </h3>
+            <p className="text-sm sm:text-base leading-[1.85] text-[#D6CFC2] max-w-xl">
+              {lang === 'ar'
+                ? 'اكتب العادة أو الموقف الذي تريد تركه في 2026 على الصحن، ليُكسر قبل الفقرة الختامية الساعة 10:30 مساءً.'
+                : 'Write what you want to leave behind in 2026 onto the plate and break it before the 10:30 PM finale.'}
+            </p>
+            <div className="pt-1.5">
+              <button
+                type="button"
+                onPointerDown={triggerGoldRipple}
+                onClick={() => onSelectTab('plates')}
+                className="axp-pressable min-h-[44px] px-5 py-2.5 rounded-lg border border-[#F7F3EA]/35 text-sm font-semibold text-[#F7F3EA] hover:bg-white/5 inline-flex items-center gap-2 whitespace-nowrap"
+              >
+                <span>{lang === 'ar' ? 'اكتب على الصحن' : 'Write on the Plate'}</span>
+                <ForwardArrow className="w-4 h-4 text-[#E5CA84] shrink-0" />
+              </button>
+            </div>
+          </div>
+
+          <EditorialPlateLineArt />
+        </article>
+
+        {/* 05 — Quiet Full-Width Correspondence & Word of Thanks Row */}
+        <article
+          style={{ animationDelay: '420ms' }}
+          className="animate-gala-enter w-full border-y border-[#D6B86C]/25 py-6 px-2 sm:px-4 text-start"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                <span className="text-xs font-semibold text-[#D6B86C] tabular-nums">05</span>
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#F7F3EA]">
+                  {lang === 'ar'
+                    ? `رسالة شكر إلى ${mgmtName}`
+                    : `Thank-You Message to ${mgmtName}`}
+                </h3>
+                <span className="text-xs sm:text-sm font-medium text-[#E5CA84]">{mgmtRole}</span>
               </div>
+              <p className="text-sm sm:text-base text-[#D6CFC2] leading-relaxed max-w-2xl">
+                {lang === 'ar'
+                  ? 'أرسل كلمة شكر وتقدير، أو فكرة، أو أمنية خاصة بمناسبة العام الجديد.'
+                  : 'Share a word of thanks, an idea, or a personal New Year wish.'}
+              </p>
             </div>
 
-            <ArrowLeft className="w-5 h-5 text-[#FFF3C4] shrink-0" />
+            <button
+              type="button"
+              onPointerDown={triggerGoldRipple}
+              onClick={() => onSelectTab('mgmt')}
+              className="axp-pressable min-h-[44px] px-5 py-2.5 rounded-lg border border-[#D6B86C]/45 text-sm font-semibold text-[#E5CA84] hover:bg-[#D6B86C]/10 inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 self-start sm:self-center"
+            >
+              <span>{lang === 'ar' ? 'اكتب رسالتك' : 'Write a Message'}</span>
+              <ForwardArrow className="w-4 h-4 shrink-0" />
+            </button>
           </div>
-        </button>
+        </article>
       </section>
 
-      <GoldDiamondDivider className="my-8 sm:my-10" />
-
-      {/* Single-Row Optically Balanced Partner Strip */}
+      {/* Quiet Editorial Partner Strip */}
       <section
-        aria-label="شركات مجموعة AXP"
-        className="flex flex-col items-center text-center animate-gala-enter"
-        style={{ animationDelay: '720ms' }}
+        aria-label={lang === 'ar' ? 'شركات مجموعة AXP' : 'AXP Group Companies'}
+        className="mt-12 sm:mt-14 flex flex-col items-center text-center animate-gala-enter"
+        style={{ animationDelay: '470ms' }}
       >
-        <h3 className="text-xs sm:text-sm font-semibold text-[#FFF3C4] tracking-wide">
-          شركات مجموعة AXP
+        <h3 className="text-xs sm:text-sm font-medium text-[#D6CFC2] tracking-wide">
+          {lang === 'ar' ? 'شركات مجموعة AXP' : 'AXP Group Companies'}
         </h3>
 
-        <div className="mt-3.5 relative overflow-hidden axp-partner-chip axp-shimmer-once rounded-2xl px-3.5 py-3 sm:px-8 sm:py-4 inline-flex flex-nowrap items-center justify-center gap-2.5 sm:gap-7 max-w-full">
+        <div className="mt-4 axp-partner-chip px-3 sm:px-8 py-4 inline-flex flex-nowrap items-center justify-center gap-3 sm:gap-8 max-w-full">
           {partners.map((partner, idx) => {
-            // Balance optical height (~44px on phone, 1.5x on desktop) while keeping Denaro >= 100px
             const phoneScale = partner.id === 'axp' ? 1.06 : partner.id === 'atl' ? 0.85 : 1;
             return (
-              <div key={partner.id} className="flex items-center gap-2.5 sm:gap-7 shrink-0">
+              <div key={partner.id} className="flex items-center gap-3 sm:gap-8 shrink-0">
                 <CroppedPartnerLogo
                   partner={partner}
                   scale={phoneScale}
-                  desktopScale={phoneScale * 1.5}
-                  delayMs={780 + idx * 120}
+                  desktopScale={phoneScale * 1.45}
                 />
                 {idx < partners.length - 1 && (
                   <span
                     aria-hidden="true"
-                    className="h-8 sm:h-11 w-[1px] bg-gradient-to-b from-transparent via-[#D4AF37]/55 to-transparent shrink-0"
+                    className="h-8 sm:h-11 w-[1px] bg-[#D6B86C]/30 shrink-0"
                   />
                 )}
               </div>
@@ -486,13 +410,16 @@ export function HeroWelcome({
           })}
         </div>
 
-        {/* Two short centered lines within chip width */}
-        <div className="mt-3.5 max-w-[330px] sm:max-w-[460px] mx-auto space-y-1 text-center">
-          <p className="text-xs sm:text-sm text-[#E6E2D8]">
-            نستضيفكم في مطعم دينارو، من شركات المجموعة
+        <div className="mt-4 max-w-md mx-auto space-y-1 text-center">
+          <p className="text-sm text-[#EDE6D6]">
+            {lang === 'ar'
+              ? 'نستضيفكم في مطعم دينارو، من شركات المجموعة'
+              : 'Hosted at Denaro Restaurant, an AXP Group company'}
           </p>
-          <p className="text-[11px] sm:text-xs text-[#D4D0C5]/75">
-            بكل التقدير للأستاذ {mgmtLabel} ولإدارة AXP
+          <p className="text-xs sm:text-sm text-[#D6CFC2]">
+            {lang === 'ar'
+              ? `بكل التقدير للأستاذ ${mgmtName} ولإدارة AXP`
+              : `With appreciation to ${mgmtName} and AXP management`}
           </p>
         </div>
       </section>

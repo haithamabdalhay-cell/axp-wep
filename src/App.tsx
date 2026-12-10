@@ -5,6 +5,8 @@ import { GoldDustBackdrop } from './components/GoldDustBackdrop';
 import { HeroWelcome } from './components/HeroWelcome';
 import { OrganizerDashboard } from './components/OrganizerDashboard';
 import { PasscodeModal } from './components/PasscodeModal';
+import { WelcomeIntro } from './components/WelcomeIntro';
+import { LanguageProvider, useLanguage } from './lib/i18n';
 import { initInputModeDetection } from './lib/inputMode';
 import { runViewTransition } from './lib/motionUtils';
 import { flushRetryQueue, setDefaultAppsScriptUrl } from './services/eventSync';
@@ -63,6 +65,7 @@ const VENUE: VenueLogoConfig = {
 };
 
 const MGMT_LABEL = "شلاو فاضل";
+const MGMT_LABEL_EN = "Shallaw Fadhil";
 const MGMT_ROLE_AR = "مؤسس مجموعة AXP";
 const MGMT_ROLE_EN = "Founder, AXP Group";
 
@@ -76,15 +79,15 @@ const THANKS: ThanksConfig = {
 
 setDefaultAppsScriptUrl(APPS_SCRIPT_URL);
 
-type ViewMode = 'hero' | 'guest-tabs' | 'organizer';
+type ViewMode = 'welcome' | 'hero' | 'guest-tabs' | 'organizer';
 
-export default function App() {
-  const [viewMode, setViewMode] = useState<ViewMode>('hero');
+function AppShell() {
+  const { lang } = useLanguage();
+  const [viewMode, setViewMode] = useState<ViewMode>('welcome');
   const [activeTab, setActiveTab] = useState<GuestTabId>('capsule');
   const [showPasscodeModal, setShowPasscodeModal] = useState(false);
   const [organizerKey, setOrganizerKey] = useState('');
 
-  // Device-aware input detection ("touch" vs "mouse") + retry queue processor
   useEffect(() => {
     const cleanupInput = initInputModeDetection();
     void flushRetryQueue();
@@ -102,6 +105,13 @@ export default function App() {
     };
   }, []);
 
+  function handleEnterCelebration() {
+    runViewTransition(() => {
+      setViewMode('hero');
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function handleSelectGuestTab(tab: GuestTabId) {
     runViewTransition(() => {
       setActiveTab(tab);
@@ -111,22 +121,34 @@ export default function App() {
   }
 
   return (
-    <div
-      dir="rtl"
-      className="min-h-screen flex flex-col bg-[#0A1628] text-white relative overflow-x-hidden"
-    >
+    <div className="min-h-screen flex flex-col bg-[#081322] text-[#F7F3EA] relative overflow-x-hidden">
       <GoldDustBackdrop heroBgUrl={HERO_BG_URL} />
 
       <div className="relative z-10 flex-1 flex flex-col">
+        {viewMode === 'welcome' && (
+          <WelcomeIntro
+            groupLogoUrl={GROUP_LOGO_URL}
+            partners={PARTNERS}
+            venue={VENUE}
+            onEnter={handleEnterCelebration}
+          />
+        )}
+
         {viewMode === 'hero' && (
           <main className="flex-1 flex items-center">
             <HeroWelcome
               groupLogoUrl={GROUP_LOGO_URL}
               partners={PARTNERS}
               venue={VENUE}
-              mgmtLabel={MGMT_LABEL}
+              mgmtLabelAr={MGMT_LABEL}
+              mgmtLabelEn={MGMT_LABEL_EN}
               mgmtRoleAr={MGMT_ROLE_AR}
+              mgmtRoleEn={MGMT_ROLE_EN}
               onSelectTab={handleSelectGuestTab}
+              onOpenWelcome={() => {
+                runViewTransition(() => setViewMode('welcome'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
             />
           </main>
         )}
@@ -134,8 +156,10 @@ export default function App() {
         {viewMode === 'guest-tabs' && (
           <GuestWorkspace
             groupLogoUrl={GROUP_LOGO_URL}
-            mgmtLabel={MGMT_LABEL}
+            mgmtLabelAr={MGMT_LABEL}
+            mgmtLabelEn={MGMT_LABEL_EN}
             mgmtRoleAr={MGMT_ROLE_AR}
+            mgmtRoleEn={MGMT_ROLE_EN}
             activeTab={activeTab}
             onChangeTab={setActiveTab}
             onBackToHero={() => {
@@ -152,7 +176,8 @@ export default function App() {
             partners={PARTNERS}
             venue={VENUE}
             thanks={THANKS}
-            mgmtLabel={MGMT_LABEL}
+            mgmtLabelAr={MGMT_LABEL}
+            mgmtLabelEn={MGMT_LABEL_EN}
             onExitToGuest={() => {
               setViewMode('hero');
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -160,21 +185,27 @@ export default function App() {
           />
         )}
 
-        {viewMode !== 'organizer' && (
+        {(viewMode === 'hero' || viewMode === 'guest-tabs') && (
           <footer
-            className={`border-t border-[#D4AF37]/20 py-4 px-4 ${
+            className={`border-t border-[#D6B86C]/20 py-4 px-5 ${
               viewMode === 'guest-tabs' ? 'pb-24 md:pb-5' : ''
             }`}
           >
-            <div className="max-w-[1200px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#D4D0C5]">
-              <span>© 2026 AXP Group · جميع الحقوق محفوظة</span>
+            <div className="max-w-[1120px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-[#D6CFC2]">
+              <span>
+                {lang === 'ar'
+                  ? '© 2026 AXP Group · جميع الحقوق محفوظة'
+                  : '© 2026 AXP Group · All rights reserved'}
+              </span>
               <button
                 type="button"
                 onClick={() => setShowPasscodeModal(true)}
-                className="min-h-[44px] px-3 py-2 rounded-lg text-[#D4D0C5] hover:text-[#FFF3C4] inline-flex items-center gap-1.5 transition-colors"
+                className="min-h-[44px] px-3 py-2 rounded-lg text-[#D6CFC2] hover:text-[#E5CA84] inline-flex items-center gap-1.5 transition-colors"
               >
                 <Lock className="w-3.5 h-3.5" />
-                <span>لوحة المنظمين والشاشة</span>
+                <span>
+                  {lang === 'ar' ? 'لوحة المنظمين والشاشة' : 'Organizer & Big Screen'}
+                </span>
               </button>
             </div>
           </footer>
@@ -193,5 +224,13 @@ export default function App() {
         />
       )}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <AppShell />
+    </LanguageProvider>
   );
 }

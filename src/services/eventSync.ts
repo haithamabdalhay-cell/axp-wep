@@ -11,7 +11,7 @@ import {
 } from '../types/event';
 
 const URL_STORAGE_KEY = 'axp_2026_apps_script_url';
-const DEMO_DATA_STORAGE_KEY = 'axp_2026_demo_store_v2';
+const DEMO_DATA_STORAGE_KEY = 'axp_2026_demo_store_v3';
 const RETRY_QUEUE_STORAGE_KEY = 'axp_2026_retry_queue_v1';
 
 // SHA-256 & FNV-1a digests for demo-mode local validation without plaintext passcode in client code
@@ -95,41 +95,22 @@ function computeCounts(data: {
 }
 
 function getInitialDemoData(): EventDashboardData {
-  const Time_Capsule: TimeCapsuleEntry[] = [
-    {
-      id: 'cap-demo-1',
-      timestamp: '2026-12-12 19:45',
-      name: 'سارة علي',
-      isDemo: true,
-    },
-    {
-      id: 'cap-demo-2',
-      timestamp: '2026-12-12 20:02',
-      name: 'أحمد كريم',
-      isDemo: true,
-    },
-    {
-      id: 'cap-demo-3',
-      timestamp: '2026-12-12 20:15',
-      name: 'مشارك مجهول',
-      isDemo: true,
-    },
-  ];
+  const Time_Capsule: TimeCapsuleEntry[] = [];
   const Hot_Seat: HotSeatEntry[] = [
     {
       id: 'hs-demo-1',
       timestamp: '2026-12-12 20:10',
-      target: 'للهوست سكالا (Skala)',
-      question: 'ما هو أكثر موقف طريف صار معك أثناء التحضير لحفل الليلة؟',
-      sender: 'مجهول',
+      target: 'سؤال · الهوست',
+      question: 'ما هو أكثر موقف طريف حصل معكم أثناء التحضير لحفل الليلة؟',
+      sender: 'مراجعة خاصة',
       status: 'pending',
       isDemo: true,
     },
     {
       id: 'hs-demo-2',
       timestamp: '2026-12-12 20:18',
-      target: 'Kak Sivar',
-      question: 'لو طُلب منك غناء أغنية كاريوكي الآن مع القسم، ما هي الأغنية التي ستختارها؟',
+      target: 'ذكرى مضحكة',
+      question: 'أجمل لحظة جمعت فريقنا هذا العام كانت احتفالنا بنجاح المشروع الأول مع القهوة الصباحية!',
       sender: 'فريق المبيعات',
       status: 'pending',
       isDemo: true,
@@ -137,10 +118,10 @@ function getInitialDemoData(): EventDashboardData {
     {
       id: 'hs-demo-3',
       timestamp: '2026-12-12 20:22',
-      target: 'للمدراء بشكل عام',
-      question: 'من منكم يرسل رسائل العمل بعد منتصف الليل ثم يقول "خذوا راحتكم بالرد"؟',
-      sender: 'مجهول',
-      status: 'done',
+      target: 'تحدٍّ خفيف · الهوست',
+      question: 'تحدّي 15 ثانية لوصف سنة 2026 بثلاث كلمات إيجابية فقط!',
+      sender: 'مراجعة خاصة',
+      status: 'pending',
       isDemo: true,
     },
   ];
@@ -601,11 +582,18 @@ export async function fetchPublicCounts(): Promise<EventCounts> {
 
 export async function testAppsScriptConnection(
   candidateUrl: string,
-  organizerKey?: string
+  organizerKey?: string,
+  lang: 'ar' | 'en' = 'en'
 ): Promise<{ ok: boolean; message: string }> {
   const trimmed = candidateUrl.trim();
   if (!trimmed) {
-    return { ok: false, message: 'يرجى لصق رابط Web App أولاً.' };
+    return {
+      ok: false,
+      message:
+        lang === 'ar'
+          ? 'يرجى لصق رابط Web App أولاً.'
+          : 'Please paste the Web App URL first.',
+    };
   }
   try {
     const sep = trimmed.includes('?') ? '&' : '?';
@@ -615,20 +603,47 @@ export async function testAppsScriptConnection(
       redirect: 'follow',
     });
     if (!res.ok) {
-      return { ok: false, message: `فشل الاتصال (HTTP ${res.status}).` };
+      return {
+        ok: false,
+        message:
+          lang === 'ar'
+            ? `فشل الاتصال (HTTP ${res.status}).`
+            : `Connection failed (HTTP ${res.status}).`,
+      };
     }
     const json = (await res.json()) as { ok?: boolean; public?: boolean; counts?: EventCounts };
     if (json && json.ok === true) {
       if (organizerKey && json.public === false) {
-        return { ok: true, message: 'تم الاتصال بنجاح والتحقق من صلاحية المنظمين!' };
+        return {
+          ok: true,
+          message:
+            lang === 'ar'
+              ? 'تم الاتصال بنجاح والتحقق من صلاحية المنظمين!'
+              : 'Connected successfully and verified organizer access!',
+        };
       }
-      return { ok: true, message: 'تم الاتصال بـ Google Apps Script بنجاح!' };
+      return {
+        ok: true,
+        message:
+          lang === 'ar'
+            ? 'تم الاتصال بـ Google Apps Script بنجاح!'
+            : 'Connected to Google Apps Script successfully!',
+      };
     }
-    return { ok: false, message: 'استجابة غير متوقعة من السكربت.' };
+    return {
+      ok: false,
+      message:
+        lang === 'ar'
+          ? 'استجابة غير متوقعة من السكربت.'
+          : 'Unexpected response from the Apps Script.',
+    };
   } catch {
     return {
       ok: false,
-      message: 'تعذر الوصول للرابط — تأكد من نشر السكربت بصلاحية Anyone.',
+      message:
+        lang === 'ar'
+          ? 'تعذر الوصول للرابط — تأكد من نشر السكربت بصلاحية Anyone.'
+          : 'Could not reach the URL — make sure the Web App is deployed with "Who has access: Anyone".',
     };
   }
 }

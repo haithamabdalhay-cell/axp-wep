@@ -1,5 +1,6 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   Ban,
   Check,
@@ -8,10 +9,10 @@ import {
   ExternalLink,
   Flame,
   HelpCircle,
-  Hourglass,
   Lock,
   Maximize2,
   Minimize2,
+  Music2,
   QrCode,
   RefreshCw,
   Settings,
@@ -21,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { GOOGLE_APPS_SCRIPT_CODE } from '../lib/appsScriptTemplate';
+import { LanguageToggle, useLanguage } from '../lib/i18n';
 import { triggerGoldRipple } from '../lib/motionUtils';
 import {
   clearDemoStore,
@@ -35,6 +37,7 @@ import {
   DjKaraokeEntry,
   DjStatus,
   EventDashboardData,
+  getHotSeatTargetLabel,
   GOOGLE_SHEET_EDIT_URL,
   HotSeatEntry,
   HotSeatStatus,
@@ -53,7 +56,8 @@ interface OrganizerDashboardProps {
   partners: PartnerLogoConfig[];
   venue: VenueLogoConfig;
   thanks: ThanksConfig;
-  mgmtLabel: string;
+  mgmtLabelAr: string;
+  mgmtLabelEn: string;
   onExitToGuest: () => void;
 }
 
@@ -80,9 +84,11 @@ export function OrganizerDashboard({
   partners,
   venue,
   thanks,
-  mgmtLabel,
+  mgmtLabelAr,
+  mgmtLabelEn,
   onExitToGuest,
 }: OrganizerDashboardProps) {
+  const { lang, isRtl } = useLanguage();
   const [mode, setMode] = useState<OrganizerMode>('skala');
   const [showSettings, setShowSettings] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
@@ -90,6 +96,9 @@ export function OrganizerDashboard({
   const [finaleConfirmArmed, setFinaleConfirmArmed] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [cursorHidden, setCursorHidden] = useState(false);
+
+  const mgmtName = lang === 'ar' ? mgmtLabelAr : mgmtLabelEn;
+  const BackArrow = isRtl ? ArrowRight : ArrowLeft;
 
   const [data, setData] = useState<EventDashboardData>({
     Time_Capsule: [],
@@ -204,7 +213,7 @@ export function OrganizerDashboard({
       try {
         sentinel = await nav.wakeLock.request('screen');
       } catch {
-        // Unsupported or denied — fail silently with no console errors
+        // Unsupported or denied — fail silently
       }
     };
 
@@ -367,7 +376,7 @@ export function OrganizerDashboard({
     return (
       <div
         ref={projectorRootRef}
-        className={`min-h-screen bg-[#07101F] text-white flex flex-col justify-between ${
+        className={`min-h-screen bg-[#060F1C] text-[#F7F3EA] flex flex-col justify-between ${
           cursorHidden ? 'bigscreen-cursor-hidden' : ''
         }`}
       >
@@ -394,7 +403,7 @@ export function OrganizerDashboard({
   return (
     <div
       ref={projectorRootRef}
-      className={`min-h-screen flex flex-col bg-[#0A1628] ${
+      className={`min-h-screen flex flex-col bg-[#081322] ${
         mode === 'bigscreen' && !showSettings && cursorHidden ? 'bigscreen-cursor-hidden' : ''
       }`}
     >
@@ -405,31 +414,45 @@ export function OrganizerDashboard({
             <button
               type="button"
               onClick={onExitToGuest}
-              title="العودة لصفحة الضيوف"
-              className="axp-pressable min-h-[44px] px-3 rounded-xl border border-[#D4AF37]/30 text-[#FFF3C4] hover:bg-[#D4AF37]/10 inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap shrink-0"
+              title={lang === 'ar' ? 'العودة لصفحة الضيوف' : 'Back to Guest Page'}
+              className="axp-pressable min-h-[44px] px-3 rounded-lg border border-[#D6B86C]/30 text-[#E5CA84] hover:bg-[#D6B86C]/10 inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap shrink-0"
             >
-              <ArrowRight className="w-4 h-4" />
-              <span>العودة</span>
+              <BackArrow className="w-4 h-4" />
+              <span>{lang === 'ar' ? 'العودة' : 'Back'}</span>
             </button>
 
             {data.source === 'demo' && (
               <span className="text-xs font-semibold text-amber-300 whitespace-nowrap">
-                · وضع التجربة
+                · {lang === 'ar' ? 'وضع التجربة' : 'Demo Mode'}
               </span>
             )}
           </div>
 
-          {/* 3 Main Modes Segmented Control + Help (?) + Settings Gear */}
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end relative">
+          {/* Language Toggle + 3 Main Modes + Help (?) + Settings */}
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end relative">
+            <LanguageToggle compact />
+
             <nav
-              aria-label="أوضاع المنظمين"
-              className="flex-1 sm:flex-initial grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#0F213E] border border-[#D4AF37]/30"
+              aria-label={lang === 'ar' ? 'أوضاع المنظمين' : 'Organizer modes'}
+              className="flex-1 sm:flex-initial grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0D1C32] border border-[#D6B86C]/30"
             >
               {(
                 [
-                  { id: 'skala', label: 'شاشة سكالا', hint: '1' },
-                  { id: 'dalia', label: 'قائمة داليا', hint: '2' },
-                  { id: 'bigscreen', label: 'الشاشة الكبيرة', hint: '3' },
+                  {
+                    id: 'skala',
+                    label: lang === 'ar' ? 'مراجعة المسرح' : 'Stage Review',
+                    hint: '1',
+                  },
+                  {
+                    id: 'dalia',
+                    label: lang === 'ar' ? 'قائمة داليا' : 'Dalia Queue',
+                    hint: '2',
+                  },
+                  {
+                    id: 'bigscreen',
+                    label: lang === 'ar' ? 'الشاشة الكبيرة' : 'Big Screen',
+                    hint: '3',
+                  },
                 ] as const
               ).map((item) => {
                 const active = !showSettings && mode === item.id;
@@ -442,10 +465,10 @@ export function OrganizerDashboard({
                       setShowSettings(false);
                       setMode(item.id);
                     }}
-                    className={`min-h-[42px] px-3 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                    className={`min-h-[40px] px-2.5 sm:px-4 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                       active
-                        ? 'axp-gold-gradient text-[#0A1628]'
-                        : 'text-[#D4D0C5] hover:text-white'
+                        ? 'bg-[#D6B86C] text-[#081322]'
+                        : 'text-[#D6CFC2] hover:text-[#F7F3EA]'
                     }`}
                   >
                     {item.label}
@@ -456,13 +479,13 @@ export function OrganizerDashboard({
 
             <button
               type="button"
-              aria-label="اختصارات لوحة المفاتيح"
-              title="اختصارات لوحة المفاتيح (?)"
+              aria-label={lang === 'ar' ? 'اختصارات لوحة المفاتيح' : 'Keyboard shortcuts'}
+              title={lang === 'ar' ? 'اختصارات لوحة المفاتيح (?)' : 'Keyboard shortcuts (?)'}
               onClick={() => setShowShortcutsHelp((v) => !v)}
-              className={`min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-colors shrink-0 ${
+              className={`min-w-[44px] min-h-[44px] rounded-lg border flex items-center justify-center transition-colors shrink-0 ${
                 showShortcutsHelp
-                  ? 'axp-gold-gradient text-[#0A1628] border-[#FFF3C4]'
-                  : 'bg-[#0F213E] text-[#FFF3C4] border-[#D4AF37]/35 hover:border-[#FFF3C4]'
+                  ? 'bg-[#D6B86C] text-[#081322] border-[#E5CA84]'
+                  : 'bg-[#0D1C32] text-[#E5CA84] border-[#D6B86C]/35 hover:border-[#E5CA84]'
               }`}
             >
               <HelpCircle className="w-5 h-5" />
@@ -470,16 +493,16 @@ export function OrganizerDashboard({
 
             <button
               type="button"
-              aria-label="الإعدادات"
-              title="الإعدادات والربط"
+              aria-label={lang === 'ar' ? 'الإعدادات' : 'Settings'}
+              title={lang === 'ar' ? 'الإعدادات والربط' : 'Settings & Sync'}
               onClick={() => {
                 setShowShortcutsHelp(false);
                 setShowSettings((v) => !v);
               }}
-              className={`min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-colors shrink-0 ${
+              className={`min-w-[44px] min-h-[44px] rounded-lg border flex items-center justify-center transition-colors shrink-0 ${
                 showSettings
-                  ? 'axp-gold-gradient text-[#0A1628] border-[#FFF3C4]'
-                  : 'bg-[#0F213E] text-[#FFF3C4] border-[#D4AF37]/35 hover:border-[#FFF3C4]'
+                  ? 'bg-[#D6B86C] text-[#081322] border-[#E5CA84]'
+                  : 'bg-[#0D1C32] text-[#E5CA84] border-[#D6B86C]/35 hover:border-[#E5CA84]'
               }`}
             >
               <Settings className="w-5 h-5" />
@@ -496,15 +519,15 @@ export function OrganizerDashboard({
       <main className="flex-1 flex flex-col">
         {loading ? (
           <div className="max-w-4xl mx-auto w-full px-4 pt-12">
-            <div className="axp-card rounded-3xl p-10 text-center text-[#D4D0C5]">
-              جاري تحميل المشاركات المباشرة...
+            <div className="axp-card rounded-2xl p-10 text-center text-[#D6CFC2]">
+              {lang === 'ar' ? 'جاري تحميل المشاركات المباشرة...' : 'Loading live submissions...'}
             </div>
           </div>
         ) : showSettings ? (
           <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6">
             <OrganizerSettings
               organizerKey={organizerKey}
-              mgmtLabel={mgmtLabel}
+              mgmtName={mgmtName}
               mgmtMessages={data.Mgmt_Messages}
               onRefresh={() => void loadData(true)}
               onClearDemo={() => {
@@ -558,32 +581,58 @@ export function OrganizerDashboard({
    KEYBOARD SHORTCUTS POPOVER ("?")
    ========================================================================== */
 function ShortcutsPopover({ onClose }: { onClose: () => void }) {
+  const { lang } = useLanguage();
+
   const rows = [
-    { keys: '1 / 2 / 3', label: 'التنقل: سكالا / داليا / الشاشة الكبيرة' },
-    { keys: 'F', label: 'ملء الشاشة' },
-    { keys: 'R', label: 'تحديث البيانات الآن' },
-    { keys: 'Q', label: 'وضع الاستقبال (QR)' },
-    { keys: 'T', label: 'وضع كلمة شكر' },
-    { keys: 'Space', label: 'بدء الختام (بعد تأكيد بضغطة ثانية)' },
-    { keys: '↑ / ↓', label: 'التنقل بين أسئلة سكالا' },
-    { keys: 'Enter / S', label: 'تمت القراءة / تخطّي (في شاشة سكالا)' },
-    { keys: 'Esc', label: 'الرجوع / الإغلاق' },
+    {
+      keys: '1 / 2 / 3',
+      label:
+        lang === 'ar'
+          ? 'التنقل: مراجعة المسرح / داليا / الشاشة الكبيرة'
+          : 'Switch: Stage Review / Dalia / Big Screen',
+    },
+    { keys: 'F', label: lang === 'ar' ? 'ملء الشاشة' : 'Toggle fullscreen' },
+    { keys: 'R', label: lang === 'ar' ? 'تحديث البيانات الآن' : 'Refresh data now' },
+    { keys: 'Q', label: lang === 'ar' ? 'وضع الاستقبال (QR)' : 'Reception Mode (QR)' },
+    { keys: 'T', label: lang === 'ar' ? 'وضع كلمة شكر' : 'Word of Thanks mode' },
+    {
+      keys: 'Space',
+      label:
+        lang === 'ar'
+          ? 'بدء الختام (بعد تأكيد بضغطة ثانية)'
+          : 'Trigger Finale (press twice to confirm)',
+    },
+    {
+      keys: '↑ / ↓',
+      label:
+        lang === 'ar' ? 'التنقل بين مشاركات المسرح' : 'Navigate stage submissions',
+    },
+    {
+      keys: 'Enter / S',
+      label:
+        lang === 'ar'
+          ? 'تمت القراءة / تخطّي (في مراجعة المسرح)'
+          : 'Mark Read / Skip (in Stage Review)',
+    },
+    { keys: 'Esc', label: lang === 'ar' ? 'الرجوع / الإغلاق' : 'Back / Close' },
   ];
 
   return (
     <div
       role="dialog"
-      aria-label="اختصارات لوحة المفاتيح"
-      className="absolute left-0 top-14 z-50 w-80 sm:w-96 axp-card rounded-2xl p-4 shadow-2xl border border-[#D4AF37]/45 animate-tab-in"
+      aria-label={lang === 'ar' ? 'اختصارات لوحة المفاتيح' : 'Keyboard shortcuts'}
+      className="absolute end-0 top-14 z-50 w-80 sm:w-96 axp-card rounded-xl p-4 border border-[#D6B86C]/45 animate-tab-in text-start"
     >
-      <div className="flex items-center justify-between pb-2.5 border-b border-[#D4AF37]/20">
-        <h3 className="font-display text-sm font-bold text-[#FFF3C4]">اختصارات لوحة المفاتيح</h3>
+      <div className="flex items-center justify-between pb-2.5 border-b border-[#D6B86C]/20">
+        <h3 className="font-display text-sm font-bold text-[#E5CA84]">
+          {lang === 'ar' ? 'اختصارات لوحة المفاتيح' : 'Keyboard Shortcuts'}
+        </h3>
         <button
           type="button"
           onClick={onClose}
-          title="إغلاق (Esc)"
-          aria-label="إغلاق"
-          className="min-w-[32px] min-h-[32px] rounded-lg flex items-center justify-center text-[#D4D0C5] hover:text-white"
+          title={lang === 'ar' ? 'إغلاق (Esc)' : 'Close (Esc)'}
+          aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
+          className="min-w-[32px] min-h-[32px] rounded-lg flex items-center justify-center text-[#D6CFC2] hover:text-[#F7F3EA]"
         >
           <X className="w-4 h-4" />
         </button>
@@ -592,10 +641,10 @@ function ShortcutsPopover({ onClose }: { onClose: () => void }) {
       <ul className="mt-2.5 space-y-2 text-xs">
         {rows.map((r) => (
           <li key={r.keys} className="flex items-center justify-between gap-3">
-            <span className="text-[#E6E2D8]">{r.label}</span>
+            <span className="text-[#EDE6D6]">{r.label}</span>
             <kbd
               dir="ltr"
-              className="px-2 py-0.5 rounded bg-[#0A1628] border border-[#D4AF37]/35 font-mono text-[11px] text-[#FFF3C4] whitespace-nowrap shrink-0"
+              className="px-2 py-0.5 rounded bg-[#081322] border border-[#D6B86C]/35 font-mono text-[11px] text-[#E5CA84] whitespace-nowrap shrink-0"
             >
               {r.keys}
             </kbd>
@@ -620,6 +669,7 @@ function SkalaStageFeed({
   onRefresh: () => void;
   onSetStatus: (item: HotSeatEntry, status: HotSeatStatus) => void;
 }) {
+  const { lang } = useLanguage();
   const [filter, setFilter] = useState<'pending' | 'all' | 'done' | 'skipped'>('pending');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -677,35 +727,40 @@ function SkalaStageFeed({
   }, [filtered, selectedItem, onSetStatus]);
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-6 text-start">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-white">شاشة سكالا</h2>
-          <p className="mt-1 text-sm text-[#D4D0C5] tabular-nums">
-            {items.filter((i) => i.status === 'pending').length} قيد الانتظار ·{' '}
-            {items.filter((i) => i.status === 'done').length} تمت القراءة ·{' '}
-            {items.filter((i) => i.status === 'skipped').length} متخطّى
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F7F3EA]">
+            {lang === 'ar' ? 'مراجعة مشاركات المسرح' : 'Stage Submissions Review'}
+          </h2>
+          <p className="mt-1 text-sm text-[#D6CFC2] tabular-nums">
+            {items.filter((i) => i.status === 'pending').length}{' '}
+            {lang === 'ar' ? 'قيد المراجعة' : 'pending'} ·{' '}
+            {items.filter((i) => i.status === 'done').length}{' '}
+            {lang === 'ar' ? 'تمت المشاركة' : 'selected'} ·{' '}
+            {items.filter((i) => i.status === 'skipped').length}{' '}
+            {lang === 'ar' ? 'متخطّى' : 'skipped'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0F213E] border border-[#D4AF37]/30">
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#0D1C32] border border-[#D6B86C]/30">
             {(
               [
-                { id: 'pending', label: 'قيد الانتظار' },
-                { id: 'all', label: 'الكل' },
-                { id: 'done', label: 'تمت القراءة' },
-                { id: 'skipped', label: 'متخطّى' },
+                { id: 'pending', label: lang === 'ar' ? 'قيد المراجعة' : 'Pending' },
+                { id: 'all', label: lang === 'ar' ? 'الكل' : 'All' },
+                { id: 'done', label: lang === 'ar' ? 'تمت القراءة' : 'Done' },
+                { id: 'skipped', label: lang === 'ar' ? 'متخطّى' : 'Skipped' },
               ] as const
             ).map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`min-h-[40px] px-3 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                className={`min-h-[40px] px-3 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                   filter === tab.id
-                    ? 'axp-gold-gradient text-[#0A1628]'
-                    : 'text-[#D4D0C5] hover:text-white'
+                    ? 'bg-[#D6B86C] text-[#081322]'
+                    : 'text-[#D6CFC2] hover:text-[#F7F3EA]'
                 }`}
               >
                 {tab.label}
@@ -717,9 +772,9 @@ function SkalaStageFeed({
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            title="تحديث (R)"
-            aria-label="تحديث"
-            className="min-w-[44px] min-h-[44px] rounded-xl bg-[#0F213E] border border-[#D4AF37]/30 text-[#FFF3C4] flex items-center justify-center hover:border-[#FFF3C4]"
+            title={lang === 'ar' ? 'تحديث (R)' : 'Refresh (R)'}
+            aria-label={lang === 'ar' ? 'تحديث' : 'Refresh'}
+            className="min-w-[44px] min-h-[44px] rounded-lg bg-[#0D1C32] border border-[#D6B86C]/30 text-[#E5CA84] flex items-center justify-center hover:border-[#E5CA84]"
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
           </button>
@@ -727,8 +782,10 @@ function SkalaStageFeed({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="axp-card rounded-2xl p-10 text-center text-[#D4D0C5]">
-          لا توجد أسئلة في هذا التصنيف حالياً.
+        <div className="axp-card rounded-xl p-10 text-center text-[#D6CFC2]">
+          {lang === 'ar'
+            ? 'لا توجد مشاركات في هذا التصنيف حالياً.'
+            : 'No submissions in this filter right now.'}
         </div>
       ) : (
         <>
@@ -740,23 +797,33 @@ function SkalaStageFeed({
               return (
                 <article
                   key={item.id}
-                  className={`axp-card rounded-2xl p-6 flex flex-col justify-between gap-5 ${
+                  className={`axp-card rounded-xl p-6 flex flex-col justify-between gap-5 ${
                     isDone || isSkipped ? 'opacity-70' : ''
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 text-sm text-[#FFF3C4]">
-                      <span className="font-bold">{item.target}</span>
-                      <span className="text-xs text-[#D4D0C5] tabular-nums">{item.timestamp}</span>
+                    <div className="flex items-center justify-between gap-2 text-sm text-[#E5CA84]">
+                      <span className="font-bold">{getHotSeatTargetLabel(item.target, lang)}</span>
+                      <span className="text-xs text-[#D6CFC2] tabular-nums">{item.timestamp}</span>
                     </div>
-                    <p className="mt-3 text-[20px] sm:text-[22px] font-medium text-white leading-relaxed">
+                    {item.target.includes('شخص من الحضور') && (
+                      <p className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#081322] border border-[#D6B86C]/35 text-xs text-[#E5CA84]">
+                        {lang === 'ar'
+                          ? 'يشترط موافقة الشخص قبل الطرح أمام الحضور'
+                          : 'Requires person’s consent before sharing with the room'}
+                      </p>
+                    )}
+                    <p className="mt-3 text-[20px] sm:text-[22px] font-medium text-[#F7F3EA] leading-relaxed">
                       {item.question}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-[#D4AF37]/20 flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-sm text-[#D4D0C5]">
-                      المرسل: <strong className="text-white">{item.sender || 'مجهول'}</strong>
+                  <div className="pt-4 border-t border-[#D6B86C]/20 flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-sm text-[#D6CFC2]">
+                      {lang === 'ar' ? 'المرسل: ' : 'From: '}
+                      <strong className="text-[#F7F3EA]">
+                        {item.sender || (lang === 'ar' ? 'مجهول' : 'Anonymous')}
+                      </strong>
                     </span>
 
                     <div className="flex items-center gap-2">
@@ -764,28 +831,28 @@ function SkalaStageFeed({
                         type="button"
                         onPointerDown={triggerGoldRipple}
                         onClick={() => onSetStatus(item, 'done')}
-                        className={`axp-pressable min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 border ${
+                        className={`axp-pressable min-h-[44px] px-4 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 border ${
                           isDone
                             ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
-                            : 'bg-[#0A1628] text-[#FFF3C4] border-[#D4AF37]/40 hover:bg-[#D4AF37]/15'
+                            : 'bg-[#081322] text-[#E5CA84] border-[#D6B86C]/40 hover:bg-[#D6B86C]/15'
                         }`}
                       >
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>تمت القراءة</span>
+                        <span>{lang === 'ar' ? 'تمت القراءة' : 'Mark Read'}</span>
                       </button>
 
                       <button
                         type="button"
                         onPointerDown={triggerGoldRipple}
                         onClick={() => onSetStatus(item, 'skipped')}
-                        className={`axp-pressable min-h-[44px] px-3.5 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 border ${
+                        className={`axp-pressable min-h-[44px] px-3.5 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 border ${
                           isSkipped
                             ? 'bg-rose-500/20 text-rose-200 border-rose-400/50'
-                            : 'bg-[#0A1628] text-[#D4D0C5] border-slate-600 hover:text-white'
+                            : 'bg-[#081322] text-[#D6CFC2] border-slate-600 hover:text-[#F7F3EA]'
                         }`}
                       >
                         <Ban className="w-4 h-4" />
-                        <span>تخطّي</span>
+                        <span>{lang === 'ar' ? 'تخطّي' : 'Skip'}</span>
                       </button>
                     </div>
                   </div>
@@ -794,10 +861,9 @@ function SkalaStageFeed({
             })}
           </div>
 
-          {/* Desktop (lg+): Two-Pane Layout (List on Right in RTL, Enlarged Stage Question on Left) */}
+          {/* Desktop (lg+): Two-Pane Layout */}
           <div className="hidden lg:grid lg:grid-cols-[360px_minmax(0,1fr)] gap-6 items-start">
-            {/* Right Pane: Selectable Queue List */}
-            <div className="axp-card rounded-2xl p-3 space-y-2 max-h-[68vh] overflow-y-auto">
+            <div className="axp-card rounded-xl p-3 space-y-2 max-h-[68vh] overflow-y-auto">
               {filtered.map((item) => {
                 const isSelected = selectedItem?.id === item.id;
                 const isDone = item.status === 'done';
@@ -807,19 +873,29 @@ function SkalaStageFeed({
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedId(item.id)}
-                    className={`w-full p-3.5 rounded-xl text-right border transition-colors ${
+                    className={`w-full p-3.5 rounded-lg text-start border transition-colors ${
                       isSelected
-                        ? 'bg-[#D4AF37]/18 border-[#FFF3C4] text-white'
-                        : 'bg-[#0A1628]/80 border-[#D4AF37]/20 text-[#D4D0C5] hover:border-[#D4AF37]/50 hover:text-white'
+                        ? 'bg-[#D6B86C]/15 border-[#E5CA84] text-[#F7F3EA]'
+                        : 'bg-[#081322] border-[#D6B86C]/20 text-[#D6CFC2] hover:border-[#D6B86C]/50 hover:text-[#F7F3EA]'
                     } ${isDone || isSkipped ? 'opacity-65' : ''}`}
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-bold text-[#FFF3C4] truncate">{item.target}</span>
-                      <span className="tabular-nums text-[11px] text-[#D4D0C5]">
-                        {isDone ? 'تمت القراءة' : isSkipped ? 'متخطّى' : item.timestamp}
+                      <span className="font-bold text-[#E5CA84] truncate">
+                        {getHotSeatTargetLabel(item.target, lang)}
+                      </span>
+                      <span className="tabular-nums text-[11px] text-[#D6CFC2] shrink-0">
+                        {isDone
+                          ? lang === 'ar'
+                            ? 'تمت القراءة'
+                            : 'Read'
+                          : isSkipped
+                            ? lang === 'ar'
+                              ? 'متخطّى'
+                              : 'Skipped'
+                            : item.timestamp}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-sm font-medium text-white line-clamp-2 leading-snug">
+                    <p className="mt-1.5 text-sm font-medium text-[#F7F3EA] line-clamp-2 leading-snug">
                       {item.question}
                     </p>
                   </button>
@@ -827,26 +903,44 @@ function SkalaStageFeed({
               })}
             </div>
 
-            {/* Left Pane: Enlarged Stage Question Reader */}
             {selectedItem && (
-              <article className="axp-featured-card rounded-3xl p-8 xl:p-10 min-h-[380px] flex flex-col justify-between gap-8 sticky top-24">
+              <article className="axp-featured-card rounded-2xl p-8 xl:p-10 min-h-[380px] flex flex-col justify-between gap-8 sticky top-24">
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-3 border-b border-[#D4AF37]/25 pb-4">
-                    <div className="text-base font-bold text-[#FFF3C4]">{selectedItem.target}</div>
-                    <div className="text-sm text-[#D4D0C5] tabular-nums">
-                      المرسل: <strong className="text-white">{selectedItem.sender || 'مجهول'}</strong>{' '}
+                  <div className="flex items-center justify-between gap-3 border-b border-[#D6B86C]/25 pb-4">
+                    <div className="text-base font-bold text-[#E5CA84]">
+                      {getHotSeatTargetLabel(selectedItem.target, lang)}
+                    </div>
+                    <div className="text-sm text-[#D6CFC2] tabular-nums">
+                      {lang === 'ar' ? 'المرسل: ' : 'From: '}
+                      <strong className="text-[#F7F3EA]">
+                        {selectedItem.sender || (lang === 'ar' ? 'مجهول' : 'Anonymous')}
+                      </strong>{' '}
                       · {selectedItem.timestamp}
                     </div>
                   </div>
 
-                  <p className="font-display text-[26px] xl:text-[32px] font-bold text-white leading-relaxed">
+                  {selectedItem.target.includes('شخص من الحضور') && (
+                    <p className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#081322] border border-[#D6B86C]/40 text-xs sm:text-sm text-[#E5CA84]">
+                      {lang === 'ar'
+                        ? 'يشترط موافقة الشخص قبل طرح السؤال أو تنفيذ التحدّي أمام الآخرين'
+                        : 'Requires the person’s consent before asking or performing in front of others'}
+                    </p>
+                  )}
+
+                  <p className="font-display text-[26px] xl:text-[32px] font-bold text-[#F7F3EA] leading-relaxed">
                     {selectedItem.question}
                   </p>
                 </div>
 
-                <div className="pt-5 border-t border-[#D4AF37]/25 flex flex-wrap items-center justify-between gap-4">
-                  <span className="text-xs text-[#D4D0C5]">
-                    تنقل بـ <kbd dir="ltr" className="px-1.5 py-0.5 rounded bg-[#0A1628] border border-[#D4AF37]/30 font-mono text-[#FFF3C4]">↑ ↓</kbd>
+                <div className="pt-5 border-t border-[#D6B86C]/25 flex flex-wrap items-center justify-between gap-4">
+                  <span className="text-xs text-[#D6CFC2]">
+                    {lang === 'ar' ? 'تنقل بـ ' : 'Navigate with '}
+                    <kbd
+                      dir="ltr"
+                      className="px-1.5 py-0.5 rounded bg-[#081322] border border-[#D6B86C]/30 font-mono text-[#E5CA84]"
+                    >
+                      ↑ ↓
+                    </kbd>
                   </span>
 
                   <div className="flex items-center gap-3">
@@ -854,28 +948,28 @@ function SkalaStageFeed({
                       type="button"
                       onPointerDown={triggerGoldRipple}
                       onClick={() => onSetStatus(selectedItem, 'done')}
-                      className={`axp-pressable min-h-[50px] px-6 rounded-xl text-base font-bold inline-flex items-center gap-2 border ${
+                      className={`axp-pressable min-h-[50px] px-6 rounded-lg text-base font-bold inline-flex items-center gap-2 border ${
                         selectedItem.status === 'done'
                           ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/60'
-                          : 'axp-gold-gradient text-[#0A1628] border-[#FFF3C4]'
+                          : 'axp-gold-gradient text-[#081322] border-[#E5CA84]'
                       }`}
                     >
                       <CheckCircle2 className="w-5 h-5" />
-                      <span>تمت القراءة (Enter)</span>
+                      <span>{lang === 'ar' ? 'تمت القراءة (Enter)' : 'Mark Read (Enter)'}</span>
                     </button>
 
                     <button
                       type="button"
                       onPointerDown={triggerGoldRipple}
                       onClick={() => onSetStatus(selectedItem, 'skipped')}
-                      className={`axp-pressable min-h-[50px] px-5 rounded-xl text-base font-semibold inline-flex items-center gap-2 border ${
+                      className={`axp-pressable min-h-[50px] px-5 rounded-lg text-base font-semibold inline-flex items-center gap-2 border ${
                         selectedItem.status === 'skipped'
                           ? 'bg-rose-500/25 text-rose-200 border-rose-400/60'
-                          : 'bg-[#0A1628] text-[#D4D0C5] border-slate-600 hover:text-white'
+                          : 'bg-[#081322] text-[#D6CFC2] border-slate-600 hover:text-[#F7F3EA]'
                       }`}
                     >
                       <Ban className="w-5 h-5" />
-                      <span>تخطّي (S)</span>
+                      <span>{lang === 'ar' ? 'تخطّي (S)' : 'Skip (S)'}</span>
                     </button>
                   </div>
                 </div>
@@ -902,16 +996,21 @@ function DaliaDjQueue({
   onRefresh: () => void;
   onToggleDone: (item: DjKaraokeEntry) => void;
 }) {
+  const { lang } = useLanguage();
   const djList = items.filter((i) => i.type === 'DJ');
   const karaokeList = items.filter((i) => i.type === 'Karaoke');
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-6 text-start">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-white">قائمة داليا</h2>
-          <p className="mt-1 text-sm text-[#D4D0C5] tabular-nums">
-            {djList.length} طلب أغنية · {karaokeList.length} تسجيل كاريوكي ومواهب
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F7F3EA]">
+            {lang === 'ar' ? 'قائمة داليا' : 'Dalia’s DJ & Karaoke Queue'}
+          </h2>
+          <p className="mt-1 text-sm text-[#D6CFC2] tabular-nums">
+            {djList.length} {lang === 'ar' ? 'طلب أغنية' : 'song requests'} ·{' '}
+            {karaokeList.length}{' '}
+            {lang === 'ar' ? 'تسجيل كاريوكي ومواهب' : 'karaoke & talent entries'}
           </p>
         </div>
 
@@ -919,18 +1018,22 @@ function DaliaDjQueue({
           type="button"
           onClick={onRefresh}
           disabled={refreshing}
-          title="تحديث (R)"
-          aria-label="تحديث"
-          className="min-w-[44px] min-h-[44px] rounded-xl bg-[#0F213E] border border-[#D4AF37]/30 text-[#FFF3C4] flex items-center justify-center hover:border-[#FFF3C4]"
+          title={lang === 'ar' ? 'تحديث (R)' : 'Refresh (R)'}
+          aria-label={lang === 'ar' ? 'تحديث' : 'Refresh'}
+          className="min-w-[44px] min-h-[44px] rounded-lg bg-[#0D1C32] border border-[#D6B86C]/30 text-[#E5CA84] flex items-center justify-center hover:border-[#E5CA84]"
         >
           <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <QueueColumn title="طلبات الأغاني" items={djList} onToggleDone={onToggleDone} />
         <QueueColumn
-          title="الكاريوكي والمواهب الخفية"
+          title={lang === 'ar' ? 'طلبات الأغاني' : 'Song Requests'}
+          items={djList}
+          onToggleDone={onToggleDone}
+        />
+        <QueueColumn
+          title={lang === 'ar' ? 'الكاريوكي والمواهب الخفية' : 'Karaoke & Hidden Talent'}
           items={karaokeList}
           onToggleDone={onToggleDone}
         />
@@ -948,15 +1051,19 @@ function QueueColumn({
   items: DjKaraokeEntry[];
   onToggleDone: (item: DjKaraokeEntry) => void;
 }) {
+  const { lang } = useLanguage();
+
   return (
-    <div className="axp-card rounded-2xl p-5 sm:p-6 space-y-4">
-      <div className="flex items-center justify-between pb-3 border-b border-[#D4AF37]/25">
-        <h3 className="font-display text-lg font-bold text-white">{title}</h3>
-        <span className="tabular-nums text-sm font-bold text-[#FFF3C4]">{items.length}</span>
+    <div className="axp-card rounded-xl p-5 sm:p-6 space-y-4">
+      <div className="flex items-center justify-between pb-3 border-b border-[#D6B86C]/25">
+        <h3 className="font-display text-lg font-bold text-[#F7F3EA]">{title}</h3>
+        <span className="tabular-nums text-sm font-bold text-[#E5CA84]">{items.length}</span>
       </div>
 
       {items.length === 0 ? (
-        <p className="py-8 text-center text-sm text-[#D4D0C5]">لا توجد مشاركات بعد.</p>
+        <p className="py-8 text-center text-sm text-[#D6CFC2]">
+          {lang === 'ar' ? 'لا توجد مشاركات بعد.' : 'No submissions yet.'}
+        </p>
       ) : (
         <div className="space-y-3">
           {items.map((item) => {
@@ -964,13 +1071,13 @@ function QueueColumn({
             return (
               <div
                 key={item.id}
-                className={`p-4 rounded-xl bg-[#0A1628]/90 border border-[#D4AF37]/20 flex items-center justify-between gap-3 ${
+                className={`p-4 rounded-lg bg-[#081322] border border-[#D6B86C]/20 flex items-center justify-between gap-3 ${
                   isDone ? 'opacity-60' : ''
                 }`}
               >
                 <div className="min-w-0">
-                  <p className="font-semibold text-white text-base truncate">{item.details}</p>
-                  <p className="mt-1 text-xs text-[#D4D0C5]">
+                  <p className="font-semibold text-[#F7F3EA] text-base truncate">{item.details}</p>
+                  <p className="mt-1 text-xs text-[#D6CFC2]">
                     <span>{item.name}</span> ·{' '}
                     <span className="tabular-nums">{item.timestamp}</span>
                   </p>
@@ -980,14 +1087,14 @@ function QueueColumn({
                   type="button"
                   onPointerDown={triggerGoldRipple}
                   onClick={() => onToggleDone(item)}
-                  className={`axp-pressable min-h-[44px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border shrink-0 whitespace-nowrap ${
+                  className={`axp-pressable min-h-[44px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 border shrink-0 whitespace-nowrap ${
                     isDone
                       ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
-                      : 'bg-[#0F213E] text-[#FFF3C4] border-[#D4AF37]/35 hover:bg-[#D4AF37]/15'
+                      : 'bg-[#0D1C32] text-[#E5CA84] border-[#D6B86C]/35 hover:bg-[#D6B86C]/15'
                   }`}
                 >
                   <Check className="w-4 h-4" />
-                  <span>Played / Done</span>
+                  <span>{lang === 'ar' ? 'تم التشغيل' : 'Played / Done'}</span>
                 </button>
               </div>
             );
@@ -1032,6 +1139,8 @@ function BigScreenStage({
   venue: VenueLogoConfig;
   thanks: ThanksConfig;
 }) {
+  const { lang } = useLanguage();
+
   const totalParticipants =
     data.counts.Time_Capsule +
     data.counts.Hot_Seat +
@@ -1046,89 +1155,101 @@ function BigScreenStage({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            title="لوحة الحفل (Esc)"
+            title={lang === 'ar' ? 'لوحة الحفل (Esc)' : 'Live Wall (Esc)'}
             onClick={() => onChangeSubMode('wall')}
-            className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold border transition-colors ${
+            className={`min-h-[44px] px-4 rounded-lg text-sm font-semibold border transition-colors ${
               subMode === 'wall'
-                ? 'axp-gold-gradient text-[#0A1628] border-[#FFF3C4]'
-                : 'bg-[#0F213E] text-[#D4D0C5] border-[#D4AF37]/30 hover:text-white'
+                ? 'bg-[#D6B86C] text-[#081322] border-[#E5CA84]'
+                : 'bg-[#0D1C32] text-[#D6CFC2] border-[#D6B86C]/30 hover:text-[#F7F3EA]'
             }`}
           >
-            لوحة الحفل
+            {lang === 'ar' ? 'لوحة الحفل' : 'Live Wall'}
           </button>
 
           <button
             type="button"
-            title="وضع الاستقبال (Q)"
+            title={lang === 'ar' ? 'وضع الاستقبال (Q)' : 'Reception Mode (Q)'}
             onClick={() => onChangeSubMode('reception')}
-            className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold border inline-flex items-center gap-2 transition-colors ${
+            className={`min-h-[44px] px-4 rounded-lg text-sm font-semibold border inline-flex items-center gap-2 transition-colors ${
               subMode === 'reception'
-                ? 'axp-gold-gradient text-[#0A1628] border-[#FFF3C4]'
-                : 'bg-[#0F213E] text-[#D4D0C5] border-[#D4AF37]/30 hover:text-white'
+                ? 'bg-[#D6B86C] text-[#081322] border-[#E5CA84]'
+                : 'bg-[#0D1C32] text-[#D6CFC2] border-[#D6B86C]/30 hover:text-[#F7F3EA]'
             }`}
           >
             <QrCode className="w-4 h-4" />
-            <span>وضع الاستقبال</span>
+            <span>{lang === 'ar' ? 'وضع الاستقبال' : 'Reception Mode'}</span>
           </button>
 
           {thanks.enabled && (
             <button
               type="button"
-              title="كلمة شكر (T)"
+              title={lang === 'ar' ? 'كلمة شكر (T)' : 'Word of Thanks (T)'}
               onClick={() => onChangeSubMode('thanks')}
-              className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold border transition-colors ${
+              className={`min-h-[44px] px-4 rounded-lg text-sm font-semibold border transition-colors ${
                 subMode === 'thanks'
-                  ? 'axp-gold-gradient text-[#0A1628] border-[#FFF3C4]'
-                  : 'bg-[#0F213E] text-[#D4D0C5] border-[#D4AF37]/30 hover:text-white'
+                  ? 'bg-[#D6B86C] text-[#081322] border-[#E5CA84]'
+                  : 'bg-[#0D1C32] text-[#D6CFC2] border-[#D6B86C]/30 hover:text-[#F7F3EA]'
               }`}
             >
-              كلمة شكر
+              {lang === 'ar' ? 'كلمة شكر' : 'Word of Thanks'}
             </button>
           )}
 
           <button
             type="button"
-            title="وضع الختام (Space مرتين للتأكيد)"
+            title={
+              lang === 'ar'
+                ? 'وضع الختام (Space مرتين للتأكيد)'
+                : 'Finale Mode (Press Space twice to confirm)'
+            }
             onClick={onFinaleTrigger}
-            className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold border inline-flex items-center gap-2 transition-colors ${
+            className={`min-h-[44px] px-4 rounded-lg text-sm font-semibold border inline-flex items-center gap-2 transition-colors ${
               subMode === 'finale'
-                ? 'axp-gold-gradient text-[#0A1628] border-[#FFF3C4]'
+                ? 'bg-[#D6B86C] text-[#081322] border-[#E5CA84]'
                 : finaleConfirmArmed
-                  ? 'bg-amber-500/25 text-[#FFF3C4] border-[#FFF3C4]'
-                  : 'bg-[#0F213E] text-[#FFF3C4] border-[#D4AF37]/40 hover:border-[#FFF3C4]'
+                  ? 'bg-amber-500/25 text-[#E5CA84] border-[#E5CA84]'
+                  : 'bg-[#0D1C32] text-[#E5CA84] border-[#D6B86C]/40 hover:border-[#E5CA84]'
             }`}
           >
             <Flame className="w-4 h-4" />
-            <span>{finaleConfirmArmed ? 'اضغط للتأكيد 🔥' : 'وضع الختام 🔥'}</span>
+            <span>
+              {finaleConfirmArmed
+                ? lang === 'ar'
+                  ? 'اضغط للتأكيد 🔥'
+                  : 'Press to Confirm 🔥'
+                : lang === 'ar'
+                  ? 'وضع الختام 🔥'
+                  : 'Finale Mode 🔥'}
+            </span>
           </button>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0F213E] border border-[#D4AF37]/25 text-xs text-[#D4D0C5] tabular-nums">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0D1C32] border border-[#D6B86C]/25 text-xs text-[#D6CFC2] tabular-nums">
             <svg viewBox="0 0 24 24" className="w-5 h-5 -rotate-90" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(212,175,55,0.2)" strokeWidth="2.5" />
+              <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(214,184,108,0.2)" strokeWidth="2.5" />
               <circle
                 cx="12"
                 cy="12"
                 r="9"
                 fill="none"
-                stroke="#FFF3C4"
+                stroke="#E5CA84"
                 strokeWidth="2.5"
                 strokeDasharray="56.55"
                 strokeDashoffset={(56.55 * (POLL_INTERVAL_SEC - countdown)) / POLL_INTERVAL_SEC}
                 strokeLinecap="round"
               />
             </svg>
-            <span>{countdown}ث</span>
+            <span>{lang === 'ar' ? `${countdown}ث` : `${countdown}s`}</span>
           </div>
 
           <button
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            title="تحديث يدوي (R)"
-            aria-label="تحديث يدوي"
-            className="min-w-[44px] min-h-[44px] rounded-xl bg-[#0F213E] border border-[#D4AF37]/30 text-[#FFF3C4] flex items-center justify-center hover:border-[#FFF3C4]"
+            title={lang === 'ar' ? 'تحديث يدوي (R)' : 'Manual Refresh (R)'}
+            aria-label={lang === 'ar' ? 'تحديث يدوي' : 'Manual Refresh'}
+            className="min-w-[44px] min-h-[44px] rounded-lg bg-[#0D1C32] border border-[#D6B86C]/30 text-[#E5CA84] flex items-center justify-center hover:border-[#E5CA84]"
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
           </button>
@@ -1136,13 +1257,35 @@ function BigScreenStage({
           <button
             type="button"
             onClick={onToggleFullscreen}
-            title={isFullscreen ? 'إنهاء ملء الشاشة (F)' : 'ملء الشاشة (F)'}
-            aria-label={isFullscreen ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}
-            className="min-h-[44px] px-3.5 rounded-xl bg-[#0F213E] border border-[#D4AF37]/35 text-[#FFF3C4] inline-flex items-center gap-2 text-sm font-semibold hover:border-[#FFF3C4]"
+            title={
+              isFullscreen
+                ? lang === 'ar'
+                  ? 'إنهاء ملء الشاشة (F)'
+                  : 'Exit Fullscreen (F)'
+                : lang === 'ar'
+                  ? 'ملء الشاشة (F)'
+                  : 'Fullscreen (F)'
+            }
+            aria-label={
+              isFullscreen
+                ? lang === 'ar'
+                  ? 'إنهاء ملء الشاشة'
+                  : 'Exit Fullscreen'
+                : lang === 'ar'
+                  ? 'ملء الشاشة'
+                  : 'Fullscreen'
+            }
+            className="min-h-[44px] px-3.5 rounded-lg bg-[#0D1C32] border border-[#D6B86C]/35 text-[#E5CA84] inline-flex items-center gap-2 text-sm font-semibold hover:border-[#E5CA84]"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             <span className="hidden sm:inline">
-              {isFullscreen ? 'إنهاء العرض' : 'ملء الشاشة'}
+              {isFullscreen
+                ? lang === 'ar'
+                  ? 'إنهاء العرض'
+                  : 'Exit Fullscreen'
+                : lang === 'ar'
+                  ? 'ملء الشاشة'
+                  : 'Fullscreen'}
             </span>
           </button>
         </div>
@@ -1172,22 +1315,22 @@ function BigScreenStage({
         )}
       </div>
 
-      {/* Slim Persistent Bottom Bar in EVERY Big-Screen View (3 PARTNERS at 1.5x + venue line) */}
-      <footer className="border-t border-[#D4AF37]/25 bg-[#07101F]/95 px-4 sm:px-8 py-3.5">
-        <div className="max-w-[1540px] mx-auto flex flex-wrap items-center justify-between gap-4 opacity-90">
+      {/* Slim Persistent Bottom Bar in EVERY Big-Screen View */}
+      <footer className="border-t border-[#D6B86C]/25 bg-[#060F1C] px-4 sm:px-8 py-3.5">
+        <div className="max-w-[1540px] mx-auto flex flex-wrap items-center justify-between gap-4 opacity-95">
           <div className="flex flex-nowrap items-center gap-4 sm:gap-7">
             {partners.map((p, i) => (
               <div key={p.id} className="flex items-center gap-4 sm:gap-7 shrink-0">
                 <CroppedPartnerLogo partner={p} scale={1} desktopScale={1.5} />
                 {i < partners.length - 1 && (
-                  <span className="h-8 w-[1px] bg-[#D4AF37]/35" aria-hidden="true" />
+                  <span className="h-8 w-[1px] bg-[#D6B86C]/35" aria-hidden="true" />
                 )}
               </div>
             ))}
           </div>
 
-          <p className="text-sm sm:text-base font-medium text-[#FFF3C4]">
-            نستضيفكم في {venue.nameAr}
+          <p className="text-sm sm:text-base font-medium text-[#E5CA84]">
+            {lang === 'ar' ? `نستضيفكم في ${venue.nameAr}` : `Hosted at ${venue.nameEn}`}
           </p>
         </div>
       </footer>
@@ -1233,73 +1376,105 @@ function BigScreenLiveWall({
   data: EventDashboardData;
   totalParticipants: number;
 }) {
+  const { lang } = useLanguage();
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-start">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="font-display text-3xl sm:text-5xl font-bold text-white">
-          شاشة احتفالية <span className="axp-hero-en-title">AXP 2027</span>
+        <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#F7F3EA]">
+          {lang === 'ar' ? (
+            <>
+              شاشة احتفالية <span className="axp-hero-en-title">AXP 2027</span>
+            </>
+          ) : (
+            <>
+              AXP <span className="axp-hero-en-title">2027</span> Celebration Wall
+            </>
+          )}
         </h2>
-        <div className="px-5 py-2.5 rounded-2xl axp-card-subtle border border-[#D4AF37]/40 text-lg sm:text-2xl font-display font-bold text-[#FFF3C4] tabular-nums">
-          {totalParticipants} شخص شارك
+        <div className="px-5 py-2.5 rounded-xl axp-card-subtle border border-[#D6B86C]/40 text-lg sm:text-2xl font-display font-bold text-[#E5CA84] tabular-nums">
+          {lang === 'ar' ? `${totalParticipants} شخص شارك` : `${totalParticipants} participants`}
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <section className="lg:col-span-5 axp-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <section className="lg:col-span-5 axp-card rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm text-[#FFF3C4]">رسائل محفوظة حتى ديسمبر 2027</p>
-              <h3 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white">
-                كبسولات الزمن 2027
+              <p className="text-sm text-[#E5CA84]">
+                {lang === 'ar'
+                  ? 'أجواء الموسيقى والمواهب الليلة'
+                  : 'Tonight’s Music & Talent Queue'}
+              </p>
+              <h3 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#F7F3EA]">
+                {lang === 'ar' ? 'رادار الأغاني والكاريوكي' : 'DJ & Karaoke Radar'}
               </h3>
             </div>
-            <Hourglass className="w-8 h-8 text-[#FFF3C4] shrink-0" />
+            <Music2 className="w-8 h-8 text-[#E5CA84] shrink-0" />
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#0A1628] border border-[#D4AF37]/35 flex items-center justify-between">
+          <div className="p-6 rounded-xl bg-[#081322] border border-[#D6B86C]/35 flex items-center justify-between">
             <div>
-              <p className="text-sm text-[#D4D0C5]">إجمالي الكبسولات المختومة</p>
+              <p className="text-sm text-[#D6CFC2]">
+                {lang === 'ar' ? 'طلبات الأغاني والمواهب' : 'Total Music & Stage Requests'}
+              </p>
               <p className="mt-1 font-display text-6xl sm:text-7xl font-extrabold axp-hero-en-title tabular-nums leading-none">
-                <AnimatedCountUp target={data.Time_Capsule.length} />
+                <AnimatedCountUp target={data.DJ_Karaoke.length} />
               </p>
             </div>
-            <Lock className="w-11 h-11 text-[#D4AF37]/50" />
+            <Sparkles className="w-11 h-11 text-[#D6B86C]/50" />
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-[#D4D0C5] mb-3">أسماء المشاركين:</p>
-            {data.Time_Capsule.length === 0 ? (
-              <p className="text-sm text-[#D4D0C5]">في انتظار أول كبسولة...</p>
+            <p className="text-sm font-semibold text-[#D6CFC2] mb-3">
+              {lang === 'ar' ? 'أحدث الطلبات:' : 'Latest Requests:'}
+            </p>
+            {data.DJ_Karaoke.length === 0 ? (
+              <p className="text-sm text-[#D6CFC2]">
+                {lang === 'ar'
+                  ? 'في انتظار أول طلب أغنية أو مشاركة...'
+                  : 'Waiting for the first song or karaoke entry...'}
+              </p>
             ) : (
-              <div className="flex flex-wrap gap-2.5">
-                {data.Time_Capsule.slice(0, 28).map((entry) => (
-                  <span
+              <div className="space-y-2.5">
+                {data.DJ_Karaoke.slice(0, 5).map((entry) => (
+                  <div
                     key={entry.id}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#0A1628] border border-[#D4AF37]/30 text-sm sm:text-base text-white animate-gala-enter"
+                    className="px-3.5 py-2.5 rounded-lg bg-[#081322] border border-[#D6B86C]/25 flex items-center justify-between gap-3 text-sm text-[#F7F3EA] animate-gala-enter"
                   >
-                    <Lock className="w-3.5 h-3.5 text-[#D4AF37]" />
-                    <span>{entry.name || 'مشارك مجهول'}</span>
-                  </span>
+                    <span className="truncate font-medium">{entry.details}</span>
+                    <span className="text-xs text-[#E5CA84] shrink-0">
+                      {entry.name || (lang === 'ar' ? 'مشارك' : 'Guest')}
+                    </span>
+                  </div>
                 ))}
               </div>
             )}
           </div>
         </section>
 
-        <section className="lg:col-span-7 axp-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <section className="lg:col-span-7 axp-card rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm text-[#FFF3C4]">تُكسر قبل فقرة الختام 10:30 PM</p>
-              <h3 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white">
-                الصحون المكسورة من 2026 ({data.Plate_Smashing.length})
+              <p className="text-sm text-[#E5CA84]">
+                {lang === 'ar'
+                  ? 'تُكسر قبل فقرة الختام 10:30 PM'
+                  : 'Shattered before the 10:30 PM finale'}
+              </p>
+              <h3 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#F7F3EA]">
+                {lang === 'ar'
+                  ? `الصحون المكسورة من 2026 (${data.Plate_Smashing.length})`
+                  : `2026 Broken Plates (${data.Plate_Smashing.length})`}
               </h3>
             </div>
-            <Sparkles className="w-8 h-8 text-[#FFF3C4] shrink-0" />
+            <Sparkles className="w-8 h-8 text-[#E5CA84] shrink-0" />
           </div>
 
           {data.Plate_Smashing.length === 0 ? (
-            <p className="py-12 text-center text-[#D4D0C5]">
-              لم يُكسر أي صحن بعد — امسح الكود وشاركنا!
+            <p className="py-12 text-center text-[#D6CFC2]">
+              {lang === 'ar'
+                ? 'لم يُكسر أي صحن بعد — امسح الكود وشاركنا!'
+                : 'No plates broken yet — scan the QR code and join in!'}
             </p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -1307,11 +1482,11 @@ function BigScreenLiveWall({
                 <article
                   key={plate.id}
                   style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}
-                  className="animate-gala-enter relative overflow-hidden rounded-2xl bg-[#0A1628] border border-[#D4AF37]/35 p-5 min-h-[130px] flex flex-col justify-between"
+                  className="animate-gala-enter relative overflow-hidden rounded-xl bg-[#081322] border border-[#D6B86C]/35 p-5 min-h-[130px] flex flex-col justify-between"
                 >
                   <svg
                     viewBox="0 0 64 64"
-                    className="w-12 h-12 absolute top-0 left-0 text-[#D4AF37]/30 pointer-events-none"
+                    className="w-12 h-12 absolute top-0 end-0 text-[#D6B86C]/30 pointer-events-none"
                     aria-hidden="true"
                   >
                     <path
@@ -1321,11 +1496,13 @@ function BigScreenLiveWall({
                       strokeWidth="1.8"
                     />
                   </svg>
-                  <p className="font-display text-lg sm:text-xl font-bold text-white leading-snug relative z-10">
-                    «{plate.brokenItem}»
+                  <p className="font-display text-lg sm:text-xl font-bold text-[#F7F3EA] leading-snug relative z-10">
+                    {lang === 'ar' ? `«${plate.brokenItem}»` : `“${plate.brokenItem}”`}
                   </p>
-                  <div className="mt-4 pt-2 border-t border-[#D4AF37]/20 flex items-center justify-between text-xs sm:text-sm text-[#D4D0C5]">
-                    <span className="text-[#FFF3C4] font-medium">{plate.name || 'مشارك'}</span>
+                  <div className="mt-4 pt-2 border-t border-[#D6B86C]/20 flex items-center justify-between text-xs sm:text-sm text-[#D6CFC2]">
+                    <span className="text-[#E5CA84] font-medium">
+                      {plate.name || (lang === 'ar' ? 'مشارك' : 'Guest')}
+                    </span>
                     <span>💥</span>
                   </div>
                 </article>
@@ -1349,6 +1526,7 @@ function BigScreenReceptionMode({
   partners: PartnerLogoConfig[];
   venue: VenueLogoConfig;
 }) {
+  const { lang } = useLanguage();
   const qrContainerRef = useRef<HTMLDivElement | null>(null);
   const [qrFailed, setQrFailed] = useState(false);
 
@@ -1376,8 +1554,8 @@ function BigScreenReceptionMode({
         text: shareUrl,
         width: 260,
         height: 260,
-        colorDark: '#0A1628',
-        colorLight: '#FFFFFF',
+        colorDark: '#081322',
+        colorLight: '#F7F3EA',
       });
     };
 
@@ -1405,52 +1583,58 @@ function BigScreenReceptionMode({
   return (
     <div className="max-w-4xl mx-auto w-full text-center py-4 space-y-6">
       <div className="space-y-2">
-        <h2 className="font-display text-4xl sm:text-6xl font-extrabold text-white">
-          احتفالية رأس السنة
+        <h2 className="font-display text-4xl sm:text-6xl font-extrabold text-[#F7F3EA]">
+          {lang === 'ar' ? 'احتفالية رأس السنة' : 'AXP New Year Celebration'}
         </h2>
-        <p
-          dir="ltr"
-          className="font-display text-xl sm:text-3xl font-extrabold tracking-[0.16em] uppercase axp-hero-en-title"
-        >
-          AXP New Year Celebration
-        </p>
+        {lang === 'ar' && (
+          <p
+            dir="ltr"
+            className="font-display text-xl sm:text-3xl font-extrabold tracking-[0.16em] uppercase axp-hero-en-title"
+          >
+            AXP New Year Celebration
+          </p>
+        )}
       </div>
 
-      <div className="axp-card rounded-3xl p-6 sm:p-8 inline-flex flex-col items-center gap-4 mx-auto">
+      <div className="axp-card rounded-2xl p-6 sm:p-8 inline-flex flex-col items-center gap-4 mx-auto">
         {qrFailed ? (
-          <div className="p-6 rounded-2xl bg-white text-[#0A1628] max-w-md">
+          <div className="p-6 rounded-xl bg-[#F7F3EA] text-[#081322] max-w-md">
             <p dir="ltr" className="font-mono text-lg sm:text-xl font-bold break-all">
               {shareUrl}
             </p>
           </div>
         ) : (
-          <div className="p-4 rounded-2xl bg-white shadow-xl">
+          <div className="p-4 rounded-xl bg-[#F7F3EA]">
             <div ref={qrContainerRef} className="w-[260px] h-[260px] flex items-center justify-center" />
           </div>
         )}
 
-        <p className="font-display text-2xl sm:text-3xl font-bold text-[#FFF3C4]">امسح وشارك</p>
-        <p className="text-base sm:text-lg text-[#D4D0C5] tabular-nums">
-          {totalParticipants} شخص شارك حتى الآن
+        <p className="font-display text-2xl sm:text-3xl font-bold text-[#E5CA84]">
+          {lang === 'ar' ? 'امسح وشارك' : 'Scan & Participate'}
+        </p>
+        <p className="text-base sm:text-lg text-[#D6CFC2] tabular-nums">
+          {lang === 'ar'
+            ? `${totalParticipants} شخص شارك حتى الآن`
+            : `${totalParticipants} participants so far`}
         </p>
       </div>
 
       <div className="pt-2 flex flex-col items-center gap-5">
         <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-8">
           <GroupMedallionLogo logoUrl={groupLogoUrl} size="reception" />
-          <div className="axp-partner-chip rounded-2xl px-6 py-4 flex flex-nowrap items-center justify-center gap-4 sm:gap-7">
+          <div className="axp-partner-chip px-6 py-4 flex flex-nowrap items-center justify-center gap-4 sm:gap-7">
             {partners.map((p, i) => (
               <div key={p.id} className="flex items-center gap-4 sm:gap-7 shrink-0">
                 <CroppedPartnerLogo partner={p} scale={1} desktopScale={1.5} />
                 {i < partners.length - 1 && (
-                  <span className="h-9 w-[1px] bg-[#D4AF37]/45" aria-hidden="true" />
+                  <span className="h-9 w-[1px] bg-[#D6B86C]/45" aria-hidden="true" />
                 )}
               </div>
             ))}
           </div>
         </div>
-        <p className="text-base sm:text-lg font-medium text-[#FFF3C4]">
-          نستضيفكم في {venue.nameAr}
+        <p className="text-base sm:text-lg font-medium text-[#E5CA84]">
+          {lang === 'ar' ? `نستضيفكم في ${venue.nameAr}` : `Hosted at ${venue.nameEn}`}
         </p>
       </div>
     </div>
@@ -1458,32 +1642,54 @@ function BigScreenReceptionMode({
 }
 
 function BigScreenThanksMode({ thanks }: { thanks: ThanksConfig }) {
+  const { lang } = useLanguage();
+
   return (
     <div className="max-w-4xl mx-auto w-full text-center py-8 px-4 space-y-8">
       <h2
         className="font-display text-3xl sm:text-5xl font-bold axp-hero-en-title animate-gala-enter"
         style={{ animationDelay: '0ms' }}
       >
-        كلمة شكر
+        {lang === 'ar' ? 'كلمة شكر' : 'Word of Thanks'}
       </h2>
 
-      <div className="axp-card rounded-3xl p-8 sm:p-12 space-y-6">
-        <p
-          className="font-display text-xl sm:text-3xl font-semibold text-white leading-relaxed animate-gala-enter"
-          style={{ animationDelay: '160ms' }}
-        >
-          {thanks.lineAr}
-        </p>
-
-        <div className="h-[1px] w-32 mx-auto bg-gradient-to-r from-transparent via-[#D4AF37]/50 to-transparent" />
-
-        <p
-          dir="ltr"
-          className="text-base sm:text-xl text-[#D4D0C5] leading-relaxed max-w-2xl mx-auto animate-gala-enter"
-          style={{ animationDelay: '340ms' }}
-        >
-          {thanks.lineEn}
-        </p>
+      <div className="axp-card rounded-2xl p-8 sm:p-12 space-y-6">
+        {lang === 'ar' ? (
+          <>
+            <p
+              className="font-display text-xl sm:text-3xl font-semibold text-[#F7F3EA] leading-relaxed animate-gala-enter"
+              style={{ animationDelay: '160ms' }}
+            >
+              {thanks.lineAr}
+            </p>
+            <div className="h-[1px] w-32 mx-auto bg-[#D6B86C]/40" />
+            <p
+              dir="ltr"
+              className="text-base sm:text-xl text-[#D6CFC2] leading-relaxed max-w-2xl mx-auto animate-gala-enter"
+              style={{ animationDelay: '340ms' }}
+            >
+              {thanks.lineEn}
+            </p>
+          </>
+        ) : (
+          <>
+            <p
+              dir="ltr"
+              className="font-display text-xl sm:text-3xl font-semibold text-[#F7F3EA] leading-relaxed max-w-2xl mx-auto animate-gala-enter"
+              style={{ animationDelay: '160ms' }}
+            >
+              {thanks.lineEn}
+            </p>
+            <div className="h-[1px] w-32 mx-auto bg-[#D6B86C]/40" />
+            <p
+              dir="rtl"
+              className="text-base sm:text-xl text-[#D6CFC2] leading-relaxed animate-gala-enter"
+              style={{ animationDelay: '340ms' }}
+            >
+              {thanks.lineAr}
+            </p>
+          </>
+        )}
 
         <div className="pt-4 space-y-3">
           {thanks.names.map((person, idx) => (
@@ -1494,13 +1700,13 @@ function BigScreenThanksMode({ thanks }: { thanks: ThanksConfig }) {
             >
               <p
                 dir="ltr"
-                className="font-display text-lg sm:text-2xl font-bold tracking-[0.22em] uppercase text-[#FFF3C4]"
+                className="font-display text-lg sm:text-2xl font-bold tracking-[0.22em] uppercase text-[#E5CA84]"
               >
                 {person.name}
               </p>
               <p
                 dir="ltr"
-                className="text-xs sm:text-sm tracking-[0.2em] uppercase text-[#D4D0C5]"
+                className="text-xs sm:text-sm tracking-[0.2em] uppercase text-[#D6CFC2]"
               >
                 {person.role}
               </p>
@@ -1523,6 +1729,7 @@ function BigScreenFinaleMode({
   partners: PartnerLogoConfig[];
   onExitFinale: () => void;
 }) {
+  const { lang } = useLanguage();
   const [stage, setStage] = useState<'countdown' | 'shattering' | 'reveal'>('countdown');
   const [countNum, setCountNum] = useState(3);
   const [shatteredCount, setShatteredCount] = useState(0);
@@ -1558,8 +1765,10 @@ function BigScreenFinaleMode({
   if (stage === 'countdown') {
     return (
       <div className="text-center py-12 space-y-6">
-        <p className="font-display text-2xl sm:text-3xl text-[#FFF3C4]">
-          استعدوا لكسر صحون 2026...
+        <p className="font-display text-2xl sm:text-3xl text-[#E5CA84]">
+          {lang === 'ar'
+            ? 'استعدوا لكسر صحون 2026...'
+            : 'Get ready to shatter the 2026 plates...'}
         </p>
         <p
           key={countNum}
@@ -1574,8 +1783,8 @@ function BigScreenFinaleMode({
   if (stage === 'shattering') {
     return (
       <div className="space-y-6 text-center">
-        <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#FFF3C4]">
-          نترك 2026 خلفنا...
+        <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#E5CA84]">
+          {lang === 'ar' ? 'نترك 2026 خلفنا...' : 'Leaving 2026 behind...'}
         </h2>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
@@ -1584,19 +1793,19 @@ function BigScreenFinaleMode({
             return (
               <div
                 key={plate.id}
-                className={`relative rounded-2xl p-5 min-h-[120px] flex items-center justify-center transition-all duration-300 ${
+                className={`relative rounded-xl p-5 min-h-[120px] flex items-center justify-center transition-all duration-300 ${
                   isBroken
-                    ? 'bg-transparent border border-[#D4AF37]/20 opacity-35 scale-95'
+                    ? 'bg-transparent border border-[#D6B86C]/20 opacity-35 scale-95'
                     : 'axp-card'
                 }`}
               >
                 {isBroken ? (
                   <div className="relative w-20 h-20 flex items-center justify-center">
-                    <span className="absolute w-14 h-14 rounded-full border-2 border-[#FFF3C4] animate-shockwave" />
+                    <span className="absolute w-14 h-14 rounded-full border-2 border-[#E5CA84] animate-shockwave" />
                     <span className="font-display text-2xl">💥</span>
                   </div>
                 ) : (
-                  <p className="font-display text-base sm:text-lg font-bold text-white">
+                  <p className="font-display text-base sm:text-lg font-bold text-[#F7F3EA]">
                     {plate.brokenItem}
                   </p>
                 )}
@@ -1616,8 +1825,10 @@ function BigScreenFinaleMode({
         2027
       </h2>
 
-      <p className="font-display text-2xl sm:text-4xl font-bold text-white">
-        نكسر القديم ونستقبل الجديد
+      <p className="font-display text-2xl sm:text-4xl font-bold text-[#F7F3EA]">
+        {lang === 'ar'
+          ? 'نكسر القديم ونستقبل الجديد'
+          : 'Breaking the Old, Welcoming the New'}
       </p>
 
       <div className="pt-4 flex flex-nowrap items-center justify-center gap-6 opacity-90 animate-gala-enter">
@@ -1632,9 +1843,9 @@ function BigScreenFinaleMode({
         <button
           type="button"
           onClick={onExitFinale}
-          className="min-h-[44px] px-5 py-2 rounded-xl border border-[#D4AF37]/35 text-sm text-[#D4D0C5] hover:text-white"
+          className="min-h-[44px] px-5 py-2 rounded-lg border border-[#D6B86C]/35 text-sm text-[#D6CFC2] hover:text-[#F7F3EA]"
         >
-          العودة إلى لوحة الحفل
+          {lang === 'ar' ? 'العودة إلى لوحة الحفل' : 'Back to Live Wall'}
         </button>
       </div>
     </div>
@@ -1646,17 +1857,18 @@ function BigScreenFinaleMode({
    ========================================================================== */
 function OrganizerSettings({
   organizerKey,
-  mgmtLabel,
+  mgmtName,
   mgmtMessages,
   onRefresh,
   onClearDemo,
 }: {
   organizerKey: string;
-  mgmtLabel: string;
+  mgmtName: string;
   mgmtMessages: MgmtMessageEntry[];
   onRefresh: () => void;
   onClearDemo: () => void;
 }) {
+  const { lang } = useLanguage();
   const [url, setUrl] = useState(() => getSavedAppsScriptUrl());
   const [copied, setCopied] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -1669,15 +1881,19 @@ function OrganizerSettings({
     setTestResult({
       ok: true,
       message: url.trim()
-        ? 'تم حفظ الرابط في المتصفح وتفعيل المزامنة.'
-        : 'تم مسح الرابط والعودة إلى وضع التجربة.',
+        ? lang === 'ar'
+          ? 'تم حفظ الرابط في المتصفح وتفعيل المزامنة.'
+          : 'URL saved in this browser and sync enabled.'
+        : lang === 'ar'
+          ? 'تم مسح الرابط والعودة إلى وضع التجربة.'
+          : 'URL cleared; reverted to Demo Mode.',
     });
     onRefresh();
   }
 
   async function handleTest() {
     setTesting(true);
-    const res = await testAppsScriptConnection(url, organizerKey);
+    const res = await testAppsScriptConnection(url, organizerKey, lang);
     setTesting(false);
     setTestResult(res);
   }
@@ -1698,24 +1914,28 @@ function OrganizerSettings({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-start">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <section className="lg:col-span-5 axp-card rounded-3xl p-6 space-y-5">
-          <h2 className="font-display text-xl font-bold text-white">إعدادات الربط</h2>
+        <section className="lg:col-span-5 axp-card rounded-2xl p-6 space-y-5">
+          <h2 className="font-display text-xl font-bold text-[#F7F3EA]">
+            {lang === 'ar' ? 'إعدادات الربط' : 'Connection Settings'}
+          </h2>
 
           <a
             href={GOOGLE_SHEET_EDIT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[48px] w-full px-4 py-3 rounded-xl bg-[#0A1628] border border-[#D4AF37]/35 text-[#FFF3C4] hover:bg-[#D4AF37]/10 flex items-center justify-between text-sm font-semibold"
+            className="min-h-[48px] w-full px-4 py-3 rounded-lg bg-[#081322] border border-[#D6B86C]/35 text-[#E5CA84] hover:bg-[#D6B86C]/10 flex items-center justify-between text-sm font-semibold"
           >
-            <span>فتح ملف Google Sheet</span>
+            <span>{lang === 'ar' ? 'فتح ملف Google Sheet' : 'Open Google Sheet'}</span>
             <ExternalLink className="w-4 h-4 shrink-0" />
           </a>
 
           <form onSubmit={handleSave} className="space-y-3">
-            <label htmlFor="settings-gas-url" className="block text-sm font-semibold text-white">
-              رابط Google Apps Script (/exec)
+            <label htmlFor="settings-gas-url" className="block text-sm font-semibold text-[#F7F3EA]">
+              {lang === 'ar'
+                ? 'رابط Google Apps Script (/exec)'
+                : 'Google Apps Script URL (/exec)'}
             </label>
             <input
               id="settings-gas-url"
@@ -1724,24 +1944,32 @@ function OrganizerSettings({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://script.google.com/macros/s/.../exec"
-              className="w-full min-h-[48px] text-[16px] px-4 py-3 rounded-xl bg-[#0A1628] border border-[#D4AF37]/30 text-white placeholder:text-slate-500 focus:outline-none focus:border-[#FFF3C4]"
+              className="w-full min-h-[48px] text-[16px] px-4 py-3 rounded-lg bg-[#081322] border border-[#D6B86C]/30 text-[#F7F3EA] placeholder:text-slate-500 focus:outline-none focus:border-[#E5CA84]"
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="submit"
-                className="axp-pressable min-h-[48px] px-4 rounded-xl axp-gold-gradient text-[#0A1628] font-display font-bold text-sm"
+                className="axp-pressable min-h-[48px] px-4 rounded-lg axp-gold-gradient text-[#081322] font-bold text-sm"
               >
-                حفظ الرابط
+                {lang === 'ar' ? 'حفظ الرابط' : 'Save URL'}
               </button>
               <button
                 type="button"
                 onClick={() => void handleTest()}
                 disabled={testing}
-                className="axp-pressable min-h-[48px] px-4 rounded-xl bg-[#0A1628] border border-[#D4AF37]/40 text-[#FFF3C4] font-semibold text-sm inline-flex items-center justify-center gap-2"
+                className="axp-pressable min-h-[48px] px-4 rounded-lg bg-[#081322] border border-[#D6B86C]/40 text-[#E5CA84] font-semibold text-sm inline-flex items-center justify-center gap-2"
               >
                 <Wifi className="w-4 h-4" />
-                <span>{testing ? 'جاري الفحص...' : 'اختبار الاتصال'}</span>
+                <span>
+                  {testing
+                    ? lang === 'ar'
+                      ? 'جاري الفحص...'
+                      : 'Testing...'
+                    : lang === 'ar'
+                      ? 'اختبار الاتصال'
+                      : 'Test Connection'}
+                </span>
               </button>
             </div>
           </form>
@@ -1749,7 +1977,7 @@ function OrganizerSettings({
           {testResult && (
             <div
               role="status"
-              className={`p-3.5 rounded-xl border text-sm font-medium ${
+              className={`p-3.5 rounded-lg border text-sm font-medium ${
                 testResult.ok
                   ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200'
                   : 'bg-rose-500/15 border-rose-400/50 text-rose-200'
@@ -1759,7 +1987,7 @@ function OrganizerSettings({
             </div>
           )}
 
-          <div className="pt-4 border-t border-[#D4AF37]/20">
+          <div className="pt-4 border-t border-[#D6B86C]/20">
             <button
               type="button"
               onClick={() => {
@@ -1767,58 +1995,91 @@ function OrganizerSettings({
                 setCleared(true);
                 window.setTimeout(() => setCleared(false), 3000);
               }}
-              className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-600 text-[#D4D0C5] hover:text-white inline-flex items-center gap-2 text-xs font-semibold"
+              className="min-h-[44px] px-4 py-2 rounded-lg border border-slate-600 text-[#D6CFC2] hover:text-[#F7F3EA] inline-flex items-center gap-2 text-xs font-semibold"
             >
               <Trash2 className="w-4 h-4" />
-              <span>مسح بيانات التجربة المحلية</span>
+              <span>
+                {lang === 'ar' ? 'مسح بيانات التجربة المحلية' : 'Clear Local Demo Data'}
+              </span>
             </button>
             {cleared && (
-              <p className="mt-2 text-xs text-emerald-300">تم مسح بيانات التجربة المحلية.</p>
+              <p className="mt-2 text-xs text-emerald-300">
+                {lang === 'ar' ? 'تم مسح بيانات التجربة المحلية.' : 'Local demo data cleared.'}
+              </p>
             )}
           </div>
         </section>
 
-        <section className="lg:col-span-7 axp-card rounded-3xl p-6 space-y-5">
+        <section className="lg:col-span-7 axp-card rounded-2xl p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-xl font-bold text-white">
-              خطوات تفعيل Google Apps Script
+            <h2 className="font-display text-xl font-bold text-[#F7F3EA]">
+              {lang === 'ar'
+                ? 'خطوات تفعيل Google Apps Script'
+                : 'Google Apps Script Setup'}
             </h2>
             <button
               type="button"
               onClick={() => void handleCopy()}
-              className="axp-pressable min-h-[46px] px-4 rounded-xl axp-gold-gradient text-[#0A1628] font-display font-bold text-sm inline-flex items-center gap-2"
+              className="axp-pressable min-h-[46px] px-4 rounded-lg axp-gold-gradient text-[#081322] font-bold text-sm inline-flex items-center gap-2"
             >
               {copied ? <Check className="w-4 h-4" /> : <ClipboardCopy className="w-4 h-4" />}
-              <span>{copied ? 'تم النسخ' : 'Copy Google Apps Script Code'}</span>
+              <span>
+                {copied
+                  ? lang === 'ar'
+                    ? 'تم النسخ'
+                    : 'Copied'
+                  : 'Copy Google Apps Script Code'}
+              </span>
             </button>
           </div>
 
-          <ol className="space-y-2.5 text-sm text-[#E6E2D8] leading-relaxed">
-            <li className="p-3.5 rounded-xl bg-[#0A1628]/90 border border-[#D4AF37]/20">
-              <strong className="text-[#FFF3C4]">1.</strong> افتح جدول Google Sheets واختر{' '}
-              <span dir="ltr" className="font-mono text-[#FFF3C4]">Extensions → Apps Script</span>.
+          <ol className="space-y-2.5 text-sm text-[#EDE6D6] leading-relaxed">
+            <li className="p-3.5 rounded-lg bg-[#081322] border border-[#D6B86C]/20">
+              <strong className="text-[#E5CA84]">1.</strong>{' '}
+              {lang === 'ar' ? 'افتح جدول Google Sheets واختر ' : 'Open the Google Sheet and go to '}
+              <span dir="ltr" className="font-mono text-[#E5CA84]">
+                Extensions → Apps Script
+              </span>
+              .
             </li>
-            <li className="p-3.5 rounded-xl bg-[#0A1628]/90 border border-[#D4AF37]/20">
-              <strong className="text-[#FFF3C4]">2.</strong> امسح الكود القديم ثم الصق محتوى{' '}
-              <span dir="ltr" className="font-mono text-[#FFF3C4]">Code.gs</span> المنسوخ واحفظه.
+            <li className="p-3.5 rounded-lg bg-[#081322] border border-[#D6B86C]/20">
+              <strong className="text-[#E5CA84]">2.</strong>{' '}
+              {lang === 'ar'
+                ? 'امسح الكود القديم ثم الصق محتوى '
+                : 'Replace any existing code with the copied '}
+              <span dir="ltr" className="font-mono text-[#E5CA84]">
+                Code.gs
+              </span>
+              {lang === 'ar' ? ' المنسوخ واحفظه.' : ' content and save.'}
             </li>
-            <li className="p-3.5 rounded-xl bg-[#0A1628]/90 border border-[#D4AF37]/20">
-              <strong className="text-[#FFF3C4]">3.</strong> اضغط{' '}
-              <span dir="ltr" className="font-mono text-[#FFF3C4]">
+            <li className="p-3.5 rounded-lg bg-[#081322] border border-[#D6B86C]/20">
+              <strong className="text-[#E5CA84]">3.</strong>{' '}
+              {lang === 'ar' ? 'اضغط ' : 'Click '}
+              <span dir="ltr" className="font-mono text-[#E5CA84]">
                 Deploy → New deployment → Web app
-              </span>{' '}
-              واختر{' '}
-              <span dir="ltr" className="font-mono text-[#FFF3C4]">
+              </span>
+              {lang === 'ar' ? ' واختر ' : ', select '}
+              <span dir="ltr" className="font-mono text-[#E5CA84]">
                 Execute as: Me / Who has access: Anyone
-              </span>{' '}
-              ثم انسخ رابط <span dir="ltr" className="font-mono text-[#FFF3C4]">/exec</span>.
+              </span>
+              {lang === 'ar' ? ' ثم انسخ رابط ' : ', then copy the '}
+              <span dir="ltr" className="font-mono text-[#E5CA84]">
+                /exec
+              </span>
+              {lang === 'ar' ? '.' : ' URL.'}
             </li>
           </ol>
 
-          <div className="rounded-2xl overflow-hidden border border-[#D4AF37]/25 bg-[#060E1B]">
-            <div className="px-4 py-2 bg-[#0F213E] border-b border-[#D4AF37]/20 flex items-center justify-between text-xs text-[#D4D0C5]">
-              <span dir="ltr" className="font-mono">Code.gs</span>
-              <span>حماية ضد الحقن + قفل تزامن</span>
+          <div className="rounded-xl overflow-hidden border border-[#D6B86C]/25 bg-[#060F1C]">
+            <div className="px-4 py-2 bg-[#0D1C32] border-b border-[#D6B86C]/20 flex items-center justify-between text-xs text-[#D6CFC2]">
+              <span dir="ltr" className="font-mono">
+                Code.gs
+              </span>
+              <span>
+                {lang === 'ar'
+                  ? 'حماية ضد الحقن + قفل تزامن'
+                  : 'Injection protection + sync lock'}
+              </span>
             </div>
             <pre
               dir="ltr"
@@ -1831,28 +2092,32 @@ function OrganizerSettings({
       </div>
 
       {/* Founder / Management Messages Inbox */}
-      <section className="axp-card rounded-3xl p-6 space-y-4">
-        <div className="flex items-center justify-between border-b border-[#D4AF37]/20 pb-3">
-          <h2 className="font-display text-lg font-bold text-white">
-            الرسائل الواردة إلى {mgmtLabel}
+      <section className="axp-card rounded-2xl p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-[#D6B86C]/20 pb-3">
+          <h2 className="font-display text-lg font-bold text-[#F7F3EA]">
+            {lang === 'ar' ? `الرسائل الواردة إلى ${mgmtName}` : `Inbox for ${mgmtName}`}
           </h2>
-          <span className="tabular-nums text-sm font-bold text-[#FFF3C4]">
+          <span className="tabular-nums text-sm font-bold text-[#E5CA84]">
             {mgmtMessages.length}
           </span>
         </div>
 
         {mgmtMessages.length === 0 ? (
-          <p className="text-sm text-[#D4D0C5] py-4 text-center">لا توجد رسائل بعد.</p>
+          <p className="text-sm text-[#D6CFC2] py-4 text-center">
+            {lang === 'ar' ? 'لا توجد رسائل بعد.' : 'No messages yet.'}
+          </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {mgmtMessages.map((msg) => (
               <article
                 key={msg.id}
-                className="p-4 rounded-2xl bg-[#0A1628]/90 border border-[#D4AF37]/25 space-y-2"
+                className="p-4 rounded-xl bg-[#081322] border border-[#D6B86C]/25 space-y-2"
               >
-                <p className="text-sm sm:text-base text-white leading-relaxed">{msg.message}</p>
-                <div className="text-xs text-[#D4D0C5] flex items-center justify-between pt-2 border-t border-[#D4AF37]/15">
-                  <span className="text-[#FFF3C4] font-semibold">{msg.name || 'مشارك'}</span>
+                <p className="text-sm sm:text-base text-[#F7F3EA] leading-relaxed">{msg.message}</p>
+                <div className="text-xs text-[#D6CFC2] flex items-center justify-between pt-2 border-t border-[#D6B86C]/15">
+                  <span className="text-[#E5CA84] font-semibold">
+                    {msg.name || (lang === 'ar' ? 'مشارك' : 'Guest')}
+                  </span>
                   <span className="tabular-nums">{msg.timestamp}</span>
                 </div>
               </article>

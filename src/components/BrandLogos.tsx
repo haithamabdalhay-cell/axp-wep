@@ -12,13 +12,13 @@ export function GroupMedallionLogo({ logoUrl, size = 'hero' }: GroupMedallionLog
   if (size === 'compact') {
     if (failed) {
       return (
-        <span className="font-display text-xs font-extrabold tracking-[0.2em] axp-gold-text select-none">
+        <span className="font-display text-sm font-bold tracking-[0.16em] text-[#E5CA84] select-none">
           AXP GROUP
         </span>
       );
     }
     return (
-      <div className="w-10 h-10 rounded-full axp-medallion flex items-center justify-center p-1.5 select-none">
+      <div className="w-10 h-10 flex items-center justify-center select-none">
         <img
           src={logoUrl}
           alt="AXP Group"
@@ -35,9 +35,9 @@ export function GroupMedallionLogo({ logoUrl, size = 'hero' }: GroupMedallionLog
   }
 
   return (
-    <div className="w-24 h-24 sm:w-28 sm:h-28 p-4 rounded-full axp-medallion flex items-center justify-center mx-auto select-none">
+    <div className="w-24 h-24 sm:w-28 sm:h-28 p-4 rounded-full border border-[#D6B86C]/35 bg-[#0A182B] flex items-center justify-center mx-auto select-none">
       {failed ? (
-        <span className="font-display text-xs sm:text-sm font-extrabold tracking-[0.18em] axp-gold-text text-center leading-tight">
+        <span className="font-display text-sm font-bold tracking-[0.14em] text-[#E5CA84] text-center leading-tight">
           AXP
           <br />
           GROUP
@@ -52,7 +52,7 @@ export function GroupMedallionLogo({ logoUrl, size = 'hero' }: GroupMedallionLog
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
           style={{ filter: 'brightness(0) invert(1)' }}
-          className="w-full h-auto object-contain transition-opacity duration-300"
+          className="w-full h-auto object-contain"
         />
       )}
     </div>
@@ -87,7 +87,7 @@ export function CroppedPartnerLogo({
     return (
       <span
         dir="ltr"
-        className="font-display text-xs sm:text-sm font-bold tracking-[0.22em] text-[#F3E5AB] px-2 select-none"
+        className="font-display text-sm font-bold tracking-[0.18em] text-[#E5CA84] px-2 select-none"
       >
         {partner.id === 'denaro' ? 'DENARO' : partner.id.toUpperCase()}
       </span>
@@ -96,13 +96,13 @@ export function CroppedPartnerLogo({
 
   return (
     <div
-      className="logo-crop logo-crop-responsive select-none animate-gala-enter"
+      className="logo-crop logo-crop-responsive select-none"
       style={
         {
           '--crop-w': `${widthPx}px`,
           '--crop-w-lg': `${lgWidthPx}px`,
           aspectRatio: partner.aspect,
-          animationDelay: `${delayMs}ms`,
+          transitionDelay: `${delayMs}ms`,
         } as React.CSSProperties
       }
     >
