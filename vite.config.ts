@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(({command}) => {
   return {
-    base: process.env.VITE_BASE_PATH || (command === 'build' ? '/axp-game/' : '/'),
+    base: process.env.VITE_BASE_PATH || (command === 'build' ? '/axp-wep/' : '/'),
     plugins: [
       react(),
       tailwindcss(),
