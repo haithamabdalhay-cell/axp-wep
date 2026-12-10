@@ -1,0 +1,6 @@
+{
+  "name": "احتفالية رأس السنة — AXP New Year Celebration",
+  "description": "التطبيق التفاعلي الرسمي لاحتفالية رأس السنة لمجموعة AXP — 12 ديسمبر 2026 في مطعم دينارو، أربيل.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
