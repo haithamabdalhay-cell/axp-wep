@@ -17,7 +17,8 @@ import {
   VenueLogoConfig,
 } from './types/event';
 
-const APPS_SCRIPT_URL = ""; // PASTE the deployed /exec URL here before publishing
+const APPS_SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbwLBYdzoXBd42sDUPGLU1RKQSPYen3w9Nwz_QZbpLoC0e_vMHoWjcFZfB8rUDAHPc6zYQ/exec";
 const HERO_BG_URL = "";
 
 const GROUP_LOGO_URL =
